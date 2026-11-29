@@ -2,6 +2,7 @@ package model
 
 import (
 	"errors"
+	"slices"
 	"time"
 
 	"github.com/TwiN/logr"
@@ -50,71 +51,78 @@ func (c *DBConnector) DeleteSubject(id uint, uid uint) bool {
 		return false
 	}
 
+	var assetFileList []string
 	err = c.DB.Transaction(func(tx *gorm.DB) error {
 		c := DBConnector{
 			Config: c.Config,
 			DB:     tx,
 		}
 
-		return c.deleteSubjectWithoutTransaction(id, uid)
+		assetFileList, err = c.deleteSubjectWithoutTransaction(id, uid)
+		return err
 	})
 
 	if err != nil {
 		logr.Errorf("[DELETE SUBJECT] Delete transaction failed: %v", err)
 		return false
 	} else {
+		for _, file := range assetFileList {
+			err := deleteAssetOnDriveFromFilepath(file)
+			if err != nil {
+				logr.Errorf("[DELETE SUBJECT] failed to delete asset with error: %v", err)
+			}
+		}
+
 		return true
 	}
 }
 
-func (c *DBConnector) deleteSubjectWithoutTransaction(id uint, uid uint) error {
+func (c *DBConnector) deleteSubjectWithoutTransaction(id uint, uid uint) ([]string, error) {
 	// Delete flashcards (if possible)
 	assets, err := gorm.G[uint](c.DB).Raw("SELECT asset_id FROM subjects_assets WHERE subject_id = ?", id).Find(ctx)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	var assetFileList []string
 	for _, asset := range assets {
 		if err := c.deleteAssetSubjectLinkWithoutTransaction(asset, id); err != nil {
-			return err
+			return nil, err
 		}
 
 		file, err := c.deleteAssetWithoutTransaction(asset, uid)
 		if err != nil {
 			// Foreign key constraint is an allowed failure because then the asset was simply linked to other subjects or subtopics
 			if !errors.Is(err, gorm.ErrForeignKeyViolated) {
-				return err
+				return nil, err
 			}
+		} else {
+			assetFileList = append(assetFileList, file)
 		}
-		assetFileList = append(assetFileList, file)
 	}
 
 	subtopics, err := gorm.G[uint](c.DB).Raw("SELECT id FROM subtopics WHERE subject_id = ?", id).Find(ctx)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	for _, subtopic := range subtopics {
-		if err := c.deleteSubtopicWithoutTransaction(subtopic, uid); err != nil {
-			return err
+		files, err := c.deleteSubtopicWithoutTransaction(subtopic, uid)
+		slices.Concat(assetFileList, files)
+		if err != nil {
+			if !errors.Is(err, gorm.ErrRecordNotFound) {
+				return nil, err
+			}
 		}
 	}
 
 	// Actually delete the subject
 	if rows, err := gorm.G[Subject](c.DB).Where("id = ?", id).Delete(ctx); err != nil || rows == 0 {
 		if err != nil {
-			return err
+			return nil, err
 		} else {
-			return gorm.ErrRecordNotFound
+			return nil, gorm.ErrRecordNotFound
 		}
 	}
 
-	for _, file := range assetFileList {
-		err := deleteAssetOnDriveFromFilepath(file)
-		if err != nil {
-			logr.Errorf("[DELETE SUBJECT] failed to delete asset with error: %v", err)
-		}
-	}
-
-	return nil
+	return assetFileList, nil
 }
