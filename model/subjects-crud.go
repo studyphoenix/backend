@@ -2,7 +2,6 @@ package model
 
 import (
 	"errors"
-	"slices"
 	"time"
 
 	"github.com/TwiN/logr"
@@ -107,7 +106,7 @@ func (c *DBConnector) deleteSubjectWithoutTransaction(id uint, uid uint) ([]stri
 	}
 	for _, subtopic := range subtopics {
 		files, err := c.deleteSubtopicWithoutTransaction(subtopic, uid)
-		slices.Concat(assetFileList, files)
+		assetFileList = append(assetFileList, files...)
 		if err != nil {
 			if !errors.Is(err, gorm.ErrRecordNotFound) {
 				return nil, err

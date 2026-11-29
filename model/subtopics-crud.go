@@ -2,7 +2,6 @@ package model
 
 import (
 	"errors"
-	"slices"
 	"time"
 
 	"github.com/TwiN/logr"
@@ -109,9 +108,10 @@ func (c *DBConnector) deleteSubtopicWithoutTransaction(id uint, uid uint) ([]str
 			// Foreign key constraint is an allowed failure because then the asset was simply linked to other subtopics or subjects
 			if !errors.Is(err, gorm.ErrForeignKeyViolated) {
 				return nil, err
+			} else {
+				assetFileList = append(assetFileList, file)
 			}
 		}
-		assetFileList = append(assetFileList, file)
 	}
 
 	// Delete subtopics (if possible)
@@ -131,7 +131,7 @@ func (c *DBConnector) deleteSubtopicWithoutTransaction(id uint, uid uint) ([]str
 				return nil, err
 			}
 		} else {
-			slices.Concat(assetFileList, files)
+			assetFileList = append(assetFileList, files...)
 		}
 	}
 

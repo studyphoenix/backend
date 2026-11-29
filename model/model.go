@@ -20,10 +20,12 @@ var ctx = context.Background()
 func Init(prod bool, conf *config.Config) *DBConnector {
 	var gormConf gorm.Config
 	if prod {
-		gormConf = gorm.Config{}
+		gormConf = gorm.Config{
+			TranslateError: true,
+		}
 	} else {
 		gormConf = gorm.Config{
-			Logger: logger.Default.LogMode(logger.Info),
+			Logger:         logger.Default.LogMode(logger.Info),
 			TranslateError: true,
 		}
 	}
@@ -46,7 +48,7 @@ func Init(prod bool, conf *config.Config) *DBConnector {
 	db.AutoMigrate(&Settings{})
 
 	return &DBConnector{
-		DB: db,
+		DB:     db,
 		Config: conf,
 	}
 }
