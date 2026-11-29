@@ -108,9 +108,9 @@ func (c *DBConnector) deleteSubtopicWithoutTransaction(id uint, uid uint) ([]str
 			// Foreign key constraint is an allowed failure because then the asset was simply linked to other subtopics or subjects
 			if !errors.Is(err, gorm.ErrForeignKeyViolated) {
 				return nil, err
-			} else {
-				assetFileList = append(assetFileList, file)
 			}
+		} else {
+			assetFileList = append(assetFileList, file)
 		}
 	}
 
