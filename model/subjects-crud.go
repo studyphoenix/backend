@@ -1,8 +1,10 @@
 package model
 
 import (
+	"errors"
 	"time"
 
+	"github.com/TwiN/logr"
 	"gorm.io/gorm"
 )
 
@@ -48,27 +50,78 @@ func (c *DBConnector) DeleteSubject(id uint, uid uint) bool {
 		return false
 	}
 
+	var assetFileList []string
+	err = c.DB.Transaction(func(tx *gorm.DB) error {
+		c := DBConnector{
+			Config: c.Config,
+			DB:     tx,
+		}
+
+		assetFileList, err = c.deleteSubjectWithoutTransaction(id, uid)
+		return err
+	})
+
+	if err != nil {
+		logr.Errorf("[DELETE SUBJECT] Delete transaction failed: %v", err)
+		return false
+	} else {
+		for _, file := range assetFileList {
+			err := deleteAssetOnDriveFromFilepath(file)
+			if err != nil {
+				logr.Errorf("[DELETE SUBJECT] failed to delete asset with error: %v", err)
+			}
+		}
+
+		return true
+	}
+}
+
+func (c *DBConnector) deleteSubjectWithoutTransaction(id uint, uid uint) ([]string, error) {
 	// Delete flashcards (if possible)
 	assets, err := gorm.G[uint](c.DB).Raw("SELECT asset_id FROM subjects_assets WHERE subject_id = ?", id).Find(ctx)
 	if err != nil {
-		return false
+		return nil, err
 	}
+
+	var assetFileList []string
 	for _, asset := range assets {
-		c.DeleteAsset(asset, uid)
+		if err := c.deleteAssetSubjectLinkWithoutTransaction(asset, id); err != nil {
+			return nil, err
+		}
+
+		file, err := c.deleteAssetWithoutTransaction(asset, uid)
+		if err != nil {
+			// Foreign key constraint is an allowed failure because then the asset was simply linked to other subjects or subtopics
+			if !errors.Is(err, gorm.ErrForeignKeyViolated) {
+				return nil, err
+			}
+		} else {
+			assetFileList = append(assetFileList, file)
+		}
 	}
 
 	subtopics, err := gorm.G[uint](c.DB).Raw("SELECT id FROM subtopics WHERE subject_id = ?", id).Find(ctx)
 	if err != nil {
-		return false
+		return nil, err
 	}
 	for _, subtopic := range subtopics {
-		c.DeleteSubtopic(subtopic, uid)
+		files, err := c.deleteSubtopicWithoutTransaction(subtopic, uid)
+		assetFileList = append(assetFileList, files...)
+		if err != nil {
+			if !errors.Is(err, gorm.ErrRecordNotFound) {
+				return nil, err
+			}
+		}
 	}
 
 	// Actually delete the subject
 	if rows, err := gorm.G[Subject](c.DB).Where("id = ?", id).Delete(ctx); err != nil || rows == 0 {
-		return false
+		if err != nil {
+			return nil, err
+		} else {
+			return nil, gorm.ErrRecordNotFound
+		}
 	}
 
-	return true
+	return assetFileList, nil
 }

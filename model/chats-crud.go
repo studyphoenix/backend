@@ -3,6 +3,7 @@ package model
 import (
 	"time"
 
+	"github.com/TwiN/logr"
 	"gorm.io/gorm"
 )
 
@@ -48,10 +49,40 @@ func (c *DBConnector) DeleteChat(id uint, uid uint) bool {
 		return false
 	}
 
-	c.DB.Exec("DELETE FROM `subtopics_chats` WHERE chat_id = ?", id)
+	err = c.DB.Transaction(func(tx *gorm.DB) error {
+		c := DBConnector{
+			Config: c.Config,
+			DB:     tx,
+		}
 
-	if rows, err := gorm.G[Chat](c.DB).Where("id = ?", id).Delete(ctx); err != nil || rows == 0 {
+		err := c.DB.Exec("DELETE FROM `subtopics_chats` WHERE chat_id = ?", id).Error
+		if err != nil {
+			return err
+		}
+
+		return c.deleteChatWithoutTransaction(id, uid)
+	})
+
+	if err != nil {
+		logr.Errorf("[DELETE CHATS] Delete transaction failed: %v", err)
 		return false
+	} else {
+		return true
 	}
-	return true
+}
+
+func (c *DBConnector) deleteChatSubtopicLinkWithoutTransaction(chatId uint, subtopicId uint) error {
+	return c.DB.Exec("DELETE FROM `subtopics_chats` WHERE chat_id = ? AND subtopic_id = ?", chatId, subtopicId).Error
+}
+
+func (c *DBConnector) deleteChatWithoutTransaction(id uint, uid uint) error {
+	if rows, err := gorm.G[Chat](c.DB).Where("id = ?", id).Delete(ctx); err != nil || rows == 0 {
+		if err != nil {
+			return err
+		} else {
+			return gorm.ErrRecordNotFound
+		}
+	}
+
+	return nil
 }

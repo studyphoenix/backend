@@ -1,7 +1,6 @@
 package model
 
 import (
-	"fmt"
 	"time"
 
 	"github.com/TwiN/logr"
@@ -50,14 +49,42 @@ func (c *DBConnector) DeleteFlashcard(id uint, uid uint) bool {
 		return false
 	}
 
-	c.DB.Exec("DELETE FROM `subtopics_flashcards` WHERE flashcard_id = ?", id)
+	err = c.DB.Transaction(func(tx *gorm.DB) error {
+		c := DBConnector{
+			Config: c.Config,
+			DB:     tx,
+		}
 
-	if rows, err := gorm.G[Flashcard](c.DB).Where("id = ?", id).Delete(ctx); err != nil || rows == 0 {
-		logr.Debug(fmt.Sprint(err))
+		err := c.DB.Exec("DELETE FROM `subtopics_flashcards` WHERE flashcard_id = ?", id).Error
+		if err != nil {
+			return err
+		}
+
+		return c.deleteFlashcardWithoutTransaction(id, uid)
+	})
+
+	if err != nil {
+		logr.Errorf("[DELETE FLASHCARD] Delete transaction failed: %v", err)
 		return false
+	} else {
+		return true
+	}
+}
+
+func (c *DBConnector) deleteFlashcardSubtopicLinkWithoutTransaction(flashcardId uint, subtopicId uint) error {
+	return c.DB.Exec("DELETE FROM `subtopics_flashcards` WHERE flashcard_id = ? AND subtopic_id = ?", flashcardId, subtopicId).Error
+}
+
+func (c *DBConnector) deleteFlashcardWithoutTransaction(id uint, uid uint) error {
+	if rows, err := gorm.G[Flashcard](c.DB).Where("id = ?", id).Delete(ctx); err != nil || rows == 0 {
+		if err != nil {
+			return err
+		} else {
+			return gorm.ErrRecordNotFound
+		}
 	}
 
-	return true
+	return nil
 }
 
 func (c *DBConnector) CompleteFlashcard(id uint, uid uint) bool {
@@ -70,7 +97,7 @@ func (c *DBConnector) CompleteFlashcard(id uint, uid uint) bool {
 	flashcard.UpdatedAt = time.Now()
 
 	if err := c.DB.Save(&flashcard).Error; err != nil {
-		logr.Debug(fmt.Sprint(err))
+		logr.Debugf("%v", err)
 		return false
 	}
 	return true
