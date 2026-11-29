@@ -50,35 +50,35 @@ func (c *DBConnector) CreateAsset(req CreateAssetRequest, userid uint) (uint, bo
 }
 
 func (c *DBConnector) DeleteAsset(id uint, uid uint) bool {
+	var fpath string
 	err := c.DB.Transaction(func(tx *gorm.DB) error {
 		c := DBConnector{
 			Config: c.Config,
 			DB:     tx,
 		}
 
-		return c.deleteAssetWithoutTransaction(id, uid)
+		var err error
+		err = c.DB.Exec("DELETE FROM `subtopics_assets` WHERE asset_id = ?", id).Exec("DELETE FROM `subjects_assets` WHERE asset_id = ?", id).Error
+		if err != nil {
+			return err
+		}
+
+		fpath, err = c.deleteAssetWithoutTransaction(id, uid)
+		return err
 	})
 
+	deleteAssetOnDriveFromFilepath(fpath)
+
 	if err != nil {
-		logr.Errorf("[DELETE ASSETS] Delete transaction failed: %w", err)
+		logr.Errorf("[DELETE ASSETS] Delete transaction failed: %v", err)
 		return false
 	} else {
 		return true
 	}
 }
 
-func (c *DBConnector) deleteAssetWithoutTransaction(id uint, uid uint) error {
-	asset, err := c.GetAsset(id, uid)
-	if err != nil {
-		return err
-	}
-
-	c.DB.Exec("DELETE FROM `subtopics_assets` WHERE asset_id = ?; DELETE FROM `subjects_assets` WHERE asset_id = ?", id, id)
-	if rows, err := gorm.G[Asset](c.DB).Where("id = ?", id).Delete(ctx); err != nil || rows == 0 {
-		return err
-	}
-
-	err = os.Remove(filepath.Join(c.Config.Datadir, strconv.FormatUint(uint64(id), 10), MEDIA_TYPE_MAP[asset.MediaType]))
+func deleteAssetOnDriveFromFilepath(file string) error {
+	err := os.Remove(file)
 	if err != nil {
 		if !errors.Is(err, fs.ErrNotExist) {
 			return err
@@ -86,4 +86,31 @@ func (c *DBConnector) deleteAssetWithoutTransaction(id uint, uid uint) error {
 	}
 
 	return nil
+}
+
+func (c *DBConnector) deleteAssetSubtopicLinkWithoutTransaction(assetId uint, subtopicId uint) error {
+	return c.DB.Exec("DELETE FROM `subtopics_assets` WHERE asset_id = ? AND subtopic_id = ?", assetId, subtopicId).Error
+}
+
+func (c *DBConnector) deleteAssetSubjectLinkWithoutTransaction(assetId uint, subtopicId uint) error {
+	return c.DB.Exec("DELETE FROM `subjects_assets` WHERE assetId = ? AND subtopic_id = ?", assetId, subtopicId).Error
+}
+
+func (c *DBConnector) deleteAssetWithoutTransaction(id uint, uid uint) (string, error) {
+	asset, err := c.GetAsset(id, uid)
+	if err != nil {
+		return "", err
+	}
+
+	if rows, err := gorm.G[Asset](c.DB).Where("id = ?", id).Delete(ctx); err != nil || rows == 0 {
+		if err != nil {
+			return "", err
+		} else {
+			return "", gorm.ErrRecordNotFound
+		}
+	}
+
+	fpath := filepath.Join(c.Config.Datadir, strconv.FormatUint(uint64(id), 10)+"."+MEDIA_TYPE_MAP[asset.MediaType])
+
+	return fpath, nil
 }
