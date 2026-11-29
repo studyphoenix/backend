@@ -1,6 +1,7 @@
 package model
 
 import (
+	"errors"
 	"time"
 
 	"github.com/TwiN/logr"
@@ -14,7 +15,7 @@ func (c *DBConnector) GetSubtopic(id uint, uid uint) (Subtopic, error) {
 func (c *DBConnector) UpdateSubtopic(id uint, req UpdateSubtopicRequest, uid uint) bool {
 	subtopic, err := c.GetSubtopic(id, uid)
 	if err != nil {
-		logr.Errorf("[UPDATE SUBTOPIC] Failed to retrieve subtopic: %w", err)
+		logr.Errorf("[UPDATE SUBTOPIC] Failed to retrieve subtopic: %v", err)
 		return false
 	}
 
@@ -25,7 +26,7 @@ func (c *DBConnector) UpdateSubtopic(id uint, req UpdateSubtopicRequest, uid uin
 	subtopic.UpdatedAt = time.Now()
 
 	if err := c.DB.Save(&subtopic).Error; err != nil {
-		logr.Errorf("[UPDATE SUBTOPIC] Failed to save changes: %w", err)
+		logr.Errorf("[UPDATE SUBTOPIC] Failed to save changes: %v", err)
 		return false
 	}
 	return true
@@ -44,7 +45,7 @@ func (c *DBConnector) CreateSubtopic(req CreateSubtopicRequest, userid uint) (ui
 	result := gorm.WithResult()
 	err := gorm.G[Subtopic](c.DB, result).Create(ctx, &subtopic)
 	if err != nil {
-		logr.Errorf("[CREATE SUBTOPIC] Could not update: %w", err)
+		logr.Errorf("[CREATE SUBTOPIC] Could not update: %v", err)
 		return 0, false
 	}
 	return subtopic.ID, true
@@ -53,7 +54,7 @@ func (c *DBConnector) CreateSubtopic(req CreateSubtopicRequest, userid uint) (ui
 func (c *DBConnector) DeleteSubtopic(id uint, uid uint) bool {
 	_, err := c.GetSubtopic(id, uid)
 	if err != nil {
-		logr.Errorf("[DELETE SUBTOPIC] Could not find subtopic to delete: %w", err)
+		logr.Errorf("[DELETE SUBTOPIC] Could not find subtopic to delete: %v", err)
 		return false
 	}
 
@@ -67,11 +68,15 @@ func (c *DBConnector) DeleteSubtopic(id uint, uid uint) bool {
 	})
 
 	if err != nil {
-		logr.Errorf("[DELETE SUBTOPIC] Delete transaction failed: %w", err)
+		logr.Errorf("[DELETE SUBTOPIC] Delete transaction failed: %v", err)
 		return false
 	} else {
 		return true
 	}
+}
+
+func (c *DBConnector) deleteSubtopicSubtopicLinkWithoutTransaction(parent uint, child uint) error {
+	return c.DB.Exec("DELETE FROM `subtopics_subtopics` WHERE subtopic_id = ? AND child_id = ?", parent, child).Error
 }
 
 // Use this function to delete a subtopic without starting a new transaction.
@@ -82,10 +87,21 @@ func (c *DBConnector) deleteSubtopicWithoutTransaction(id uint, uid uint) error 
 	if err != nil {
 		return err
 	}
+
+	var assetFileList []string
 	for _, asset := range assets {
-		if err := c.deleteAssetWithoutTransaction(asset, uid); err != nil {
+		if err := c.deleteAssetSubtopicLinkWithoutTransaction(asset, id); err != nil {
 			return err
 		}
+
+		file, err := c.deleteAssetWithoutTransaction(asset, uid)
+		if err != nil {
+			// Foreign key constraint is an allowed failure because then the asset was simply linked to other subtopics or subjects
+			if !errors.Is(err, gorm.ErrForeignKeyViolated) {
+				return err
+			}
+		}
+		assetFileList = append(assetFileList, file)
 	}
 
 	// Delete subtopics (if possible)
@@ -94,8 +110,15 @@ func (c *DBConnector) deleteSubtopicWithoutTransaction(id uint, uid uint) error 
 		return err
 	}
 	for _, subtopic := range subtopics {
-		if err := c.deleteSubtopicWithoutTransaction(subtopic, uid); err != nil {
+		if err := c.deleteSubtopicSubtopicLinkWithoutTransaction(id, subtopic); err != nil {
 			return err
+		}
+
+		if err := c.deleteSubtopicWithoutTransaction(subtopic, uid); err != nil {
+			// Foreign key constraint is an allowed failure because then the subtopic was simply linked to other subtopics
+			if !errors.Is(err, gorm.ErrForeignKeyViolated) {
+				return err
+			}
 		}
 	}
 
@@ -105,8 +128,15 @@ func (c *DBConnector) deleteSubtopicWithoutTransaction(id uint, uid uint) error 
 		return err
 	}
 	for _, flashcard := range flashcards {
-		if err := c.deleteFlashcardWithoutTransaction(flashcard, uid); err != nil {
+		if err := c.deleteFlashcardSubtopicLinkWithoutTransaction(flashcard, id); err != nil {
 			return err
+		}
+
+		if err := c.deleteFlashcardWithoutTransaction(flashcard, uid); err != nil {
+			// Foreign key constraint is an allowed failure because then the flashcard was simply linked to other subtopics
+			if !errors.Is(err, gorm.ErrForeignKeyViolated) {
+				return err
+			}
 		}
 	}
 
@@ -116,14 +146,33 @@ func (c *DBConnector) deleteSubtopicWithoutTransaction(id uint, uid uint) error 
 		return err
 	}
 	for _, chat := range chats {
-		if err := c.deleteChatWithoutTransaction(chat, uid); err != nil {
+		if err := c.deleteChatSubtopicLinkWithoutTransaction(chat, id); err != nil {
 			return err
+		}
+
+		if err := c.deleteChatWithoutTransaction(chat, uid); err != nil {
+			// Foreign key constraint is an allowed failure because then the chat was simply linked to other subtopics
+			if !errors.Is(err, gorm.ErrForeignKeyViolated) {
+				return err
+			}
 		}
 	}
 
 	// Actually delete the subtopic
 	if rows, err := gorm.G[Subtopic](c.DB).Where("id = ?", id).Delete(ctx); err != nil || rows == 0 {
-		return err
+		if err != nil {
+			return err
+		} else {
+			return gorm.ErrRecordNotFound
+		}
+	}
+
+	// Delete the assets
+	for _, file := range assetFileList {
+		err := deleteAssetOnDriveFromFilepath(file)
+		if err != nil {
+			logr.Errorf("[DELETE SUBJECT] failed to delete asset on drive with error: %v", err)
+		}
 	}
 
 	return nil

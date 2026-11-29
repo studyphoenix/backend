@@ -1,6 +1,7 @@
 package model
 
 import (
+	"errors"
 	"time"
 
 	"github.com/TwiN/logr"
@@ -59,7 +60,7 @@ func (c *DBConnector) DeleteSubject(id uint, uid uint) bool {
 	})
 
 	if err != nil {
-		logr.Errorf("[DELETE SUBTOPIC] Delete transaction failed: %w", err)
+		logr.Errorf("[DELETE SUBJECT] Delete transaction failed: %v", err)
 		return false
 	} else {
 		return true
@@ -72,10 +73,21 @@ func (c *DBConnector) deleteSubjectWithoutTransaction(id uint, uid uint) error {
 	if err != nil {
 		return err
 	}
+
+	var assetFileList []string
 	for _, asset := range assets {
-		if err := c.deleteAssetWithoutTransaction(asset, uid); err != nil {
+		if err := c.deleteAssetSubjectLinkWithoutTransaction(asset, id); err != nil {
 			return err
 		}
+
+		file, err := c.deleteAssetWithoutTransaction(asset, uid)
+		if err != nil {
+			// Foreign key constraint is an allowed failure because then the asset was simply linked to other subjects or subtopics
+			if !errors.Is(err, gorm.ErrForeignKeyViolated) {
+				return err
+			}
+		}
+		assetFileList = append(assetFileList, file)
 	}
 
 	subtopics, err := gorm.G[uint](c.DB).Raw("SELECT id FROM subtopics WHERE subject_id = ?", id).Find(ctx)
@@ -90,7 +102,18 @@ func (c *DBConnector) deleteSubjectWithoutTransaction(id uint, uid uint) error {
 
 	// Actually delete the subject
 	if rows, err := gorm.G[Subject](c.DB).Where("id = ?", id).Delete(ctx); err != nil || rows == 0 {
-		return err
+		if err != nil {
+			return err
+		} else {
+			return gorm.ErrRecordNotFound
+		}
+	}
+
+	for _, file := range assetFileList {
+		err := deleteAssetOnDriveFromFilepath(file)
+		if err != nil {
+			logr.Errorf("[DELETE SUBJECT] failed to delete asset with error: %v", err)
+		}
 	}
 
 	return nil
