@@ -24,6 +24,7 @@ func Init(prod bool, conf *config.Config) *DBConnector {
 	} else {
 		gormConf = gorm.Config{
 			Logger: logger.Default.LogMode(logger.Info),
+			TranslateError: true,
 		}
 	}
 

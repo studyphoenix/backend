@@ -67,12 +67,11 @@ func (c *DBConnector) DeleteAsset(id uint, uid uint) bool {
 		return err
 	})
 
-	deleteAssetOnDriveFromFilepath(fpath)
-
 	if err != nil {
 		logr.Errorf("[DELETE ASSETS] Delete transaction failed: %v", err)
 		return false
 	} else {
+		deleteAssetOnDriveFromFilepath(fpath)
 		return true
 	}
 }
@@ -93,7 +92,7 @@ func (c *DBConnector) deleteAssetSubtopicLinkWithoutTransaction(assetId uint, su
 }
 
 func (c *DBConnector) deleteAssetSubjectLinkWithoutTransaction(assetId uint, subtopicId uint) error {
-	return c.DB.Exec("DELETE FROM `subjects_assets` WHERE assetId = ? AND subtopic_id = ?", assetId, subtopicId).Error
+	return c.DB.Exec("DELETE FROM `subjects_assets` WHERE asset_id = ? AND subject_id = ?", assetId, subtopicId).Error
 }
 
 func (c *DBConnector) deleteAssetWithoutTransaction(id uint, uid uint) (string, error) {
