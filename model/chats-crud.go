@@ -55,22 +55,33 @@ func (c *DBConnector) DeleteChat(id uint, uid uint) bool {
 			DB:     tx,
 		}
 
+		err := c.DB.Exec("DELETE FROM `subtopics_chats` WHERE chat_id = ?", id).Error
+		if err != nil {
+			return err
+		}
+
 		return c.deleteChatWithoutTransaction(id, uid)
 	})
 
 	if err != nil {
-		logr.Errorf("[DELETE CHATS] Delete transaction failed: %w", err)
+		logr.Errorf("[DELETE CHATS] Delete transaction failed: %v", err)
 		return false
 	} else {
 		return true
 	}
 }
 
-func (c *DBConnector) deleteChatWithoutTransaction(id uint, uid uint) error {
-	c.DB.Exec("DELETE FROM `subtopics_chats` WHERE chat_id = ?", id)
+func (c *DBConnector) deleteChatSubtopicLinkWithoutTransaction(chatId uint, subtopicId uint) error {
+	return c.DB.Exec("DELETE FROM `subtopics_chats` WHERE chat_id = ? AND subtopic_id = ?", chatId, subtopicId).Error
+}
 
+func (c *DBConnector) deleteChatWithoutTransaction(id uint, uid uint) error {
 	if rows, err := gorm.G[Chat](c.DB).Where("id = ?", id).Delete(ctx); err != nil || rows == 0 {
-		return err
+		if err != nil {
+			return err
+		} else {
+			return gorm.ErrRecordNotFound
+		}
 	}
 
 	return nil

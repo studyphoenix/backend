@@ -33,7 +33,7 @@ func (c *DBConnector) BulkCreateTechTreeForSubject(req CreateSubtopicBulkRequest
 	_, err := c.GetSubject(req.SubjectID, uid)
 
 	if err != nil {
-		logr.Errorf("[TECH TREE] Could not retrieve subject with error, %w", err)
+		logr.Errorf("[TECH TREE] Could not retrieve subject with error, %v", err)
 		return false
 	}
 
@@ -79,7 +79,7 @@ func (c *DBConnector) BulkCreateTechTreeForSubject(req CreateSubtopicBulkRequest
 	})
 
 	if err != nil {
-		logr.Errorf("%w", err)
+		logr.Errorf("%v", err)
 		return false
 	} else {
 		return true
