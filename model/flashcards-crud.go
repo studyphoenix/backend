@@ -1,6 +1,7 @@
 package model
 
 import (
+	"maps"
 	"time"
 
 	"github.com/TwiN/logr"
@@ -19,6 +20,7 @@ func (c *DBConnector) UpdateFlashcard(id uint, req UpdateFlashcardRequest, uid u
 
 	flashcard.Content = dereferenceOrDefault(req.Content, flashcard.Content)
 	flashcard.Name = dereferenceOrDefault(req.Name, flashcard.Name)
+	flashcard.Score = dereferenceOrDefault(req.Score, flashcard.Score)
 	flashcard.UpdatedAt = time.Now()
 
 	if c.DB.Save(&flashcard).Error != nil {
@@ -33,6 +35,7 @@ func (c *DBConnector) CreateFlashcard(req CreateFlashcardRequest, userid uint) (
 		Content:   req.Content,
 		UserID:    userid,
 		UpdatedAt: time.Now(),
+		Score:     1,
 	}
 
 	result := gorm.WithResult()
@@ -76,7 +79,7 @@ func (c *DBConnector) deleteFlashcardSubtopicLinkWithoutTransaction(flashcardId 
 }
 
 func (c *DBConnector) deleteFlashcardWithoutTransaction(id uint, uid uint) error {
-	if rows, err := gorm.G[Flashcard](c.DB).Where("id = ?", id).Delete(ctx); err != nil || rows == 0 {
+	if rows, err := gorm.G[Flashcard](c.DB).Where("id = ? AND user_id = ?", id, uid).Delete(ctx); err != nil || rows == 0 {
 		if err != nil {
 			return err
 		} else {
@@ -85,6 +88,27 @@ func (c *DBConnector) deleteFlashcardWithoutTransaction(id uint, uid uint) error
 	}
 
 	return nil
+}
+
+func (c *DBConnector) BatchUpdateFlashcardScore(mapping map[uint]float64, uid uint) bool {
+	flashcards, err := gorm.G[Flashcard](c.DB).Where("id IN ?", maps.Keys(mapping)).Find(ctx)
+	if err != nil {
+		return false
+	}
+
+	if len(flashcards) != len(mapping) {
+		return false
+	}
+
+	for i, v := range flashcards {
+		flashcards[i].Score = mapping[v.ID]
+	}
+
+	if err := c.DB.Save(&flashcards).Error; err != nil {
+		logr.Debugf("%v", err)
+		return false
+	}
+	return true
 }
 
 func (c *DBConnector) CompleteFlashcard(id uint, uid uint) bool {
