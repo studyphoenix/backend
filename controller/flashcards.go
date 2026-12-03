@@ -158,6 +158,42 @@ func (m *Controller) CompleteFlashcard(c *gin.Context) {
 	}
 }
 
+type BatchUpdateScoreRequest map[uint]float64
+
+// Request handler to batch update the flashcard scores
+//
+// @Summary 	Batch update the flashcard scores
+// @Description	Updates the scores of all specified flashcards
+// @Tags		flashcards
+// @Produce		json
+// @Param 		payload body BatchUpdateScoreRequest true "a mapping of flashcard ids to their new scores"
+// @Success		204	{object}		nil
+// @Failure		401	{object}		nil
+// @Failure 	404 {object} 		nil "flashcards not found"
+// @Failure		500	{object}		httputil.HTTPError
+// @Router		/flashcards/scores [post]
+func (m *Controller) BatchUpdateScores(c *gin.Context) {
+	uid, ok := sessions.Default(c).Get("userid").(uint)
+	if !ok {
+		c.AbortWithStatus(401)
+		return
+	}
+
+	var req BatchUpdateScoreRequest
+	err := c.BindJSON(&req)
+	if err != nil {
+		logr.Debug(fmt.Sprint("Failed to parse body to update flashcard scores, error: ", err))
+		c.Abort()
+		return
+	}
+
+	if m.db.BatchUpdateFlashcardScore(req, uid) {
+		c.JSON(204, nil)
+	} else {
+		c.JSON(404, nil)
+	}
+}
+
 // Request handler to delete a flashcard
 //
 // @Summary 	Deletes the given flashcard

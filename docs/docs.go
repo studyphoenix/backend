@@ -816,6 +816,46 @@ const docTemplate = `{
                 }
             }
         },
+        "/flashcards/scores": {
+            "post": {
+                "description": "Updates the scores of all specified flashcards",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "flashcards"
+                ],
+                "summary": "Batch update the flashcard scores",
+                "parameters": [
+                    {
+                        "description": "a mapping of flashcard ids to their new scores",
+                        "name": "payload",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/controller.BatchUpdateScoreRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "404": {
+                        "description": "flashcards not found"
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/httputil.HTTPError"
+                        }
+                    }
+                }
+            }
+        },
         "/flashcards/search": {
             "get": {
                 "description": "Returns a list of user flashcards, without any subtopics. Those need to be requested separately",
@@ -2077,6 +2117,13 @@ const docTemplate = `{
         }
     },
     "definitions": {
+        "controller.BatchUpdateScoreRequest": {
+            "type": "object",
+            "additionalProperties": {
+                "type": "number",
+                "format": "float64"
+            }
+        },
         "controller.CreatedResponse": {
             "type": "object",
             "required": [
@@ -2439,6 +2486,7 @@ const docTemplate = `{
                 "content",
                 "id",
                 "name",
+                "score",
                 "updatedAt"
             ],
             "properties": {
@@ -2453,6 +2501,9 @@ const docTemplate = `{
                 },
                 "name": {
                     "type": "string"
+                },
+                "score": {
+                    "type": "number"
                 },
                 "updatedAt": {
                     "type": "string",
@@ -2658,6 +2709,9 @@ const docTemplate = `{
         },
         "model.UpdateFlashcardRequest": {
             "type": "object",
+            "required": [
+                "score"
+            ],
             "properties": {
                 "content": {
                     "type": "string",
@@ -2669,6 +2723,12 @@ const docTemplate = `{
                     "maxLength": 100,
                     "minLength": 3,
                     "example": "ODEs"
+                },
+                "score": {
+                    "type": "number",
+                    "maximum": 1,
+                    "minimum": 0,
+                    "example": 1
                 }
             }
         },
