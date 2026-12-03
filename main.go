@@ -76,7 +76,7 @@ func main() {
 	if !conf.TestingMode {
 		r.Use(util.RateLimiter())
 	}
-	// r.SetTrustedProxies(conf.Urls.TrustedProxies)
+	r.SetTrustedProxies(conf.Urls.TrustedProxies)
 
 	// ┌                                               ┐
 	// │                    Session                    │
