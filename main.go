@@ -1,6 +1,7 @@
 package main
 
 import (
+	"net/http"
 	"os"
 	"time"
 
@@ -87,6 +88,16 @@ func main() {
 		secret = "secret"
 	}
 	store := memstore.NewStore([]byte(secret))
+	if prod {
+		store.Options(sessions.Options{
+			Path:     "/",
+			MaxAge:   86400,
+			HttpOnly: true,
+			Secure:   true,
+			SameSite: http.SameSiteLaxMode,
+		})
+	}
+
 	r.Use(sessions.Sessions("session", store))
 
 	// ┌                                               ┐
