@@ -4,7 +4,7 @@ import "time"
 
 type LogEventRequest struct {
 	Event     string    `json:"event" binding:"required,min=3,max=100,printascii" validate:"required"`
-	Data      string    `json:"data" binding:"required,min=3" validate:"required"`
+	Data      string    `json:"data" binding:"required" validate:"required"`
 	Timestamp time.Time `json:"timestamp" binding:"required" validate:"required"`
 }
 
