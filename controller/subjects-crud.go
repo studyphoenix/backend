@@ -28,7 +28,7 @@ func (m *Controller) CreateSubject(c *gin.Context) {
 	var req model.CreateSubjectRequest
 	err := c.BindJSON(&req)
 	if err != nil {
-		logr.Debug(fmt.Sprint("Failed to parse body to create subject: ", err))
+		logr.Debugf("Failed to parse body to create subject: %v", err)
 		c.AbortWithStatus(400)
 		return
 	}
