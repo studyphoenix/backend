@@ -16,21 +16,16 @@ func (db *DBConnector) GetUserByOIDCUserID(userid string) (User, bool) {
 	return user, true
 }
 
-func (db *DBConnector) UpdateOrCreateUser(userid string, username string, email string) uint {
+func (db *DBConnector) UpdateOrCreateUser(userid string, username string) uint {
 	user, exists := db.GetUserByOIDCUserID(userid)
 	wasUpdated := false
 	if !exists {
 		user = User{
 			Uid:      userid,
-			Email:    email,
 			Username: username,
 		}
 		wasUpdated = true
 	} else {
-		if user.Email != email {
-			user.Email = email
-			wasUpdated = true
-		}
 		if user.Username != username {
 			user.Username = username
 			wasUpdated = true
