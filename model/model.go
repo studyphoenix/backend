@@ -43,6 +43,7 @@ func Init(prod bool, conf *config.Config) *DBConnector {
 	db.AutoMigrate(&Subject{})
 	db.AutoMigrate(&Asset{})
 	db.AutoMigrate(&Chat{})
+	db.AutoMigrate(&LogEvent{})
 	db.AutoMigrate(&ChatMessage{})
 	db.AutoMigrate(&Flashcard{})
 	db.AutoMigrate(&Settings{})

@@ -9,7 +9,7 @@ type LogEventRequest struct {
 }
 
 type LogEvent struct {
-	ID        uint      `json:"-"`
+	ID        uint      `json:"-" gorm:"primaryKey"`
 	UserID    uint      `json:"-"`
 	Timestamp time.Time `json:"timestamp"`
 	Event     string    `json:"event"`
