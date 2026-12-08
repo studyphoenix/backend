@@ -49,6 +49,9 @@ import (
 // @tag.name user
 // @tag.description User data retrieval and deletion
 //
+// @tag.name magic
+// @tag.description Magic login via login links
+//
 // @BasePath  /
 func main() {
 	logr.SetThreshold(logr.LevelDebug)

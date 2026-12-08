@@ -1,6 +1,8 @@
 package controller
 
 import (
+	"net/url"
+
 	"github.com/TwiN/logr"
 	"github.com/gin-contrib/sessions"
 	"github.com/gin-gonic/gin"
@@ -10,35 +12,47 @@ import (
 // Request handler to mark that user has agreed to ethics form
 //
 // @Summary		Logs a user in using a magic link
-// @Description	Updates the user to mark as "having accepted ethics agreement"
-// @Tags		user
+// @Description.markdown magic-login
+// @Tags		magic
 // @Produce		json
 // @Success		307	{object}		nil
+// @Failure		400	{object}		nil
 // @Failure		401	{object}		nil
-// @Failure		500	{object}		httputil.HTTPError
+// @Failure		500	{object}		nil
 // @Router		/magic/login [get]
 func (m *Controller) LoginUserUsingMagicLink(c *gin.Context) {
-	ses := sessions.Default(c)
-	uid, ok := ses.Get("userid").(uint)
-	if !ok {
-		c.AbortWithStatus(401)
+	magic, err := url.QueryUnescape(c.Query("magic"))
+	if err != nil {
+		c.String(400, "The provided magic link is invalid. Verify it is correct and try again")
 		return
 	}
-	if err := m.db.SetUserAgreedToEthics(uid); err != nil {
-		c.JSON(204, nil)
-	} else {
+	if len(magic) < 10 {
+		c.String(401, "The provided magic link is not tied to any user. Please verify that it is correct and try again")
+		return
+	}
+	uid, username, err := m.db.LoginWithMagic(magic)
+	if err != nil {
 		c.AbortWithStatus(500)
+	} else {
+		ses := sessions.Default(c)
+		ses.Set("username", username)
+		ses.Set("email", "example@example.org")
+		ses.Set("userid", uid)
+		ses.Save()
+
+		c.Redirect(307, m.db.Config.Urls.DefaultRedirect)
 	}
 }
 
 // Request handler to create new user(s) plus magic links
 //
-// @Summary		Logs a user in using a magic link
-// @Description	Creates a
-// @Tags		user
+// @Summary		Create new users with magic
+// @Description.markdown magic-create
+// @Tags		magic
 // @Produce		json
 // @Param		payload body model.MagicLinkCreateRequest true "The user(s) to create, plus api key"
-// @Success		201	{object}		nil
+// @Success		201	{object}		[]string
+// @Failure		400	{object}		nil
 // @Failure		401	{object}		nil
 // @Failure		500	{object}		httputil.HTTPError
 // @Router		/magic/create [put]
@@ -57,9 +71,8 @@ func (m *Controller) CreateUserWithMagicLink(c *gin.Context) {
 		return
 	}
 
-	uid := 0
-	if err := m.db.SetUserAgreedToEthics(uint(uid)); err != nil {
-		c.JSON(204, nil)
+	if magics, err := m.db.CreateUserMagic(req); err == nil {
+		c.JSON(201, magics)
 	} else {
 		c.AbortWithStatus(500)
 	}

@@ -1,6 +1,11 @@
 package model
 
-import "gorm.io/gorm"
+import (
+	"crypto/rand"
+	"net/url"
+
+	"gorm.io/gorm"
+)
 
 type MagicLinkCreateRequest struct {
 	ApiKey string `json:"apiKey" binding:"required,min=5,max=100,printascii" validate:"required"`
@@ -11,23 +16,34 @@ type MagicLinkCreateRequest struct {
 	} `json:"users" binding:"required,dive" validate:"required"`
 }
 
-type MagicLinkQuery struct {
-	Key string `json:"magic" binding:"required"`
+func (db *DBConnector) LoginWithMagic(magic string) (uint, string, error) {
+	user, err := gorm.G[User](db.DB).Where("magic = ?", magic).First(ctx)
+	return user.ID, user.Username, err
 }
 
-func (db *DBConnector) CreateUserMagic(req MagicLinkCreateRequest) error {
+func (db *DBConnector) CreateUserMagic(req MagicLinkCreateRequest) ([]string, error) {
 	users := []User{}
+	magic := []string{}
+	path, err := url.JoinPath(db.Config.Urls.BackendURL, "/magic/login")
+	if err != nil {
+		return nil, err
+	}
 	for _, user := range req.Users {
+		m := rand.Text()
+		magic = append(magic, path+"?magic="+m)
 		users = append(users, User{
 			Uid:          "magic-user",
 			EthicsAgreed: false,
 			Username:     user.Username,
+			Ordering:     &user.Ordering,
+			Group:        &user.Group,
+			Magic:        &m,
 		})
 	}
 
 	if err := gorm.G[[]User](db.DB).Create(ctx, &users); err != nil {
-		return err
+		return nil, err
 	}
 
-	return nil
+	return magic, nil
 }

@@ -8,6 +8,8 @@ import (
 type UserProfileResponse struct {
 	Username string `json:"username" example:"My Nice Username"`
 	Email    string `json:"email" example:"jane.doe@example.com"`
+	Group    *uint  `json:"group,omitempty" validate:"optional"`
+	Ordering *uint  `json:"ordering,omitempty" validate:"optional"`
 }
 
 // Request handler to get a user's profile
@@ -48,7 +50,7 @@ func (m *Controller) MarkUserAsEthicsAgreed(c *gin.Context) {
 		c.AbortWithStatus(401)
 		return
 	}
-	if err := m.db.SetUserAgreedToEthics(uid); err != nil {
+	if err := m.db.SetUserAgreedToEthics(uid); err == nil {
 		c.JSON(204, nil)
 	} else {
 		c.AbortWithStatus(500)
