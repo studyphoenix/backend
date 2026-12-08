@@ -2135,6 +2135,32 @@ const docTemplate = `{
                 }
             }
         },
+        "/user/ethics-agree": {
+            "post": {
+                "description": "Updates the user to mark as \"having accepted ethics agreement\"",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "user"
+                ],
+                "summary": "Mark that user agreed to ethics form",
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/httputil.HTTPError"
+                        }
+                    }
+                }
+            }
+        },
         "/user/log": {
             "put": {
                 "description": "Bulk-ingest log events for the current user.",

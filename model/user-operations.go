@@ -1,19 +1,27 @@
 package model
 
 import (
-	"context"
-
 	"gorm.io/gorm"
 )
 
 func (db *DBConnector) GetUserByOIDCUserID(userid string) (User, bool) {
-	user, err := gorm.G[User](db.DB).Where("uid = ?", userid).First(context.Background())
+	user, err := gorm.G[User](db.DB).Where("uid = ?", userid).First(ctx)
 	if err != nil {
 		return User{
 			Uid: userid,
 		}, false
 	}
 	return user, true
+}
+
+func (db *DBConnector) SetUserAgreedToEthics(userid uint) error {
+	user, err := gorm.G[User](db.DB).Where("id = ?", userid).First(ctx)
+	if err != nil {
+		return err
+	}
+	user.EthicsAgreed = true
+
+	return db.DB.Save(&user).Error
 }
 
 func (db *DBConnector) UpdateOrCreateUser(userid string, username string) uint {

@@ -74,6 +74,7 @@ func (c *Controller) AddRoutes(r *gin.Engine) {
 	users.GET("config", c.GetConfig)
 	users.PATCH("config", c.StoreConfig)
 	users.PUT("log", c.StoreLogs)
+	users.POST("ethics-agree", c.MarkUserAsEthicsAgreed)
 
 	// ── Healthcheck ──────────────────────────────────────────────────
 	r.GET("/healthz", func(c *gin.Context) { c.JSON(200, gin.H{"status": true}) })
