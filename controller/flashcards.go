@@ -57,7 +57,7 @@ func (m *Controller) CreateFlashcard(c *gin.Context) {
 // @Tags		flashcards
 // @Produce		json
 // @Param 		payload body []model.CreateFlashcardRequest true "flashcards details to store"
-// @Success		201	{object}		nil
+// @Success		201	{object}		[]uint
 // @Success		400	{object}		nil
 // @Failure 	400 {object} 		nil
 // @Failure		401	{object}		nil
@@ -77,9 +77,9 @@ func (m *Controller) BulkCreateFlashcard(c *gin.Context) {
 		c.AbortWithStatus(401)
 		return
 	}
-	err = m.db.BulkCreateFlashcard(req, uid)
+	ids, err := m.db.BulkCreateFlashcard(req, uid)
 	if err == nil {
-		c.JSON(201, nil)
+		c.JSON(201, ids)
 	} else {
 		logr.Debugf("Failed to create flashcards, error: %v", err)
 		httputil.NewError(c, 500, errors.New("ERR_CREATE_FLASHCARD"))
