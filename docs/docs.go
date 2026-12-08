@@ -653,6 +653,49 @@ const docTemplate = `{
                 }
             }
         },
+        "/flashcards/bulk": {
+            "put": {
+                "description": "Creates all the flashcards specified in the body",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "flashcards"
+                ],
+                "summary": "Bulk create new flashcards",
+                "parameters": [
+                    {
+                        "description": "flashcards details to store",
+                        "name": "payload",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/model.CreateFlashcardRequest"
+                            }
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/httputil.HTTPError"
+                        }
+                    }
+                }
+            }
+        },
         "/flashcards/complete/{id}": {
             "patch": {
                 "description": "Increments the completion count of the specified flashcard by one. Request body is ignored",
@@ -2088,7 +2131,7 @@ const docTemplate = `{
         },
         "/user/log": {
             "put": {
-                "description": "Create a new log event with the body being stored in the DB",
+                "description": "Bulk-ingest log events for the current user.",
                 "produces": [
                     "application/json"
                 ],
@@ -2563,8 +2606,7 @@ const docTemplate = `{
             ],
             "properties": {
                 "data": {
-                    "type": "string",
-                    "minLength": 3
+                    "type": "string"
                 },
                 "event": {
                     "type": "string",

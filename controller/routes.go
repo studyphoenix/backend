@@ -34,6 +34,7 @@ func (c *Controller) AddRoutes(r *gin.Engine) {
 	// Flashcards
 	flashcards := r.Group("/flashcards", oidclogin.EnsureLogin(false))
 	flashcards.PUT("create", c.CreateFlashcard)
+	flashcards.PUT("bulk", c.BulkCreateFlashcard)
 	flashcards.DELETE("delete/:id", c.DeleteFlashcard)
 	flashcards.GET("get/:id", c.GetFlashcard)
 	flashcards.GET("search", c.QueryFlashcards)

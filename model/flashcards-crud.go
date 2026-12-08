@@ -46,6 +46,22 @@ func (c *DBConnector) CreateFlashcard(req CreateFlashcardRequest, userid uint) (
 	return flashcard.ID, true
 }
 
+func (c *DBConnector) BulkCreateFlashcard(req []CreateFlashcardRequest, userid uint) error {
+	flashcards := []Flashcard{}
+	for _, v := range req {
+		flashcards = append(flashcards, Flashcard{
+			Name:      v.Name,
+			Content:   v.Content,
+			UserID:    userid,
+			UpdatedAt: time.Now(),
+			Score:     1,
+		})
+	}
+
+	result := gorm.WithResult()
+	return gorm.G[[]Flashcard](c.DB, result).Create(ctx, &flashcards)
+}
+
 func (c *DBConnector) DeleteFlashcard(id uint, uid uint) bool {
 	_, err := c.GetFlashcard(id, uid)
 	if err != nil {

@@ -50,6 +50,43 @@ func (m *Controller) CreateFlashcard(c *gin.Context) {
 	}
 }
 
+// Request handler to bulk-create new flashcards
+//
+// @Summary 	Bulk create new flashcards
+// @Description	Creates all the flashcards specified in the body
+// @Tags		flashcards
+// @Produce		json
+// @Param 		payload body []model.CreateFlashcardRequest true "flashcards details to store"
+// @Success		201	{object}		nil
+// @Success		400	{object}		nil
+// @Failure 	400 {object} 		nil
+// @Failure		401	{object}		nil
+// @Failure		500	{object}		httputil.HTTPError
+// @Router		/flashcards/bulk [put]
+func (m *Controller) BulkCreateFlashcard(c *gin.Context) {
+	var req []model.CreateFlashcardRequest
+	err := c.BindJSON(&req)
+	if err != nil {
+		logr.Debug(fmt.Sprint("Failed to parse body to create flashcard: ", err))
+		c.AbortWithStatus(400)
+		return
+	}
+
+	uid, ok := sessions.Default(c).Get("userid").(uint)
+	if !ok {
+		c.AbortWithStatus(401)
+		return
+	}
+	err = m.db.BulkCreateFlashcard(req, uid)
+	if err == nil {
+		c.JSON(201, nil)
+	} else {
+		logr.Debugf("Failed to create flashcards, error: %v", err)
+		httputil.NewError(c, 500, errors.New("ERR_CREATE_FLASHCARD"))
+		c.Abort()
+	}
+}
+
 // Request handler to get a flashcard
 //
 // @Summary 	Get the specified flashcard
