@@ -24,13 +24,14 @@ func (db *DBConnector) SetUserAgreedToEthics(userid uint) error {
 	return db.DB.Save(&user).Error
 }
 
-func (db *DBConnector) UpdateOrCreateUser(userid string, username string) uint {
+func (db *DBConnector) UpdateOrCreateUser(userid string, username string) User {
 	user, exists := db.GetUserByOIDCUserID(userid)
 	wasUpdated := false
 	if !exists {
 		user = User{
-			Uid:      userid,
-			Username: username,
+			Uid:          userid,
+			Username:     username,
+			EthicsAgreed: false,
 		}
 		wasUpdated = true
 	} else {
@@ -45,8 +46,8 @@ func (db *DBConnector) UpdateOrCreateUser(userid string, username string) uint {
 		if !exists {
 			db.CreateSettings(u.ID)
 		}
-		return u.ID
+		return u
 	} else {
-		return user.ID
+		return user
 	}
 }

@@ -6,8 +6,11 @@ import (
 )
 
 type UserProfileResponse struct {
-	Username string `json:"username" example:"My Nice Username"`
-	Email    string `json:"email" example:"jane.doe@example.com"`
+	Username     string `json:"username" example:"My Nice Username"`
+	Email        string `json:"email" example:"jane.doe@example.com"`
+	Group        *uint  `json:"group,omitempty" validate:"optional"`
+	Ordering     *uint  `json:"ordering,omitempty" validate:"optional"`
+	EthicsAgreed bool   `json:"ethicsAgreed"`
 }
 
 // Request handler to get a user's profile
@@ -24,11 +27,20 @@ func (*Controller) GetUserProfile(c *gin.Context) {
 	ses := sessions.Default(c)
 	username, ok := ses.Get("username").(string)
 	email, okEmail := ses.Get("email").(string)
-	if !ok || !okEmail {
+	ethics, okEthics := ses.Get("ethics").(bool)
+	if !ok || !okEmail || !okEthics {
 		c.AbortWithStatus(401)
 		return
 	}
-	c.JSON(200, UserProfileResponse{Username: username, Email: email})
+
+	// Only send if both are present
+	group, okGroup := ses.Get("group").(*uint)
+	ordering, okOrdering := ses.Get("ordering").(*uint)
+	if okGroup && okOrdering {
+		c.JSON(200, UserProfileResponse{Username: username, Email: email, Group: group, Ordering: ordering, EthicsAgreed: ethics})
+	} else {
+		c.JSON(200, UserProfileResponse{Username: username, Email: email, EthicsAgreed: ethics})
+	}
 }
 
 // Request handler to mark that user has agreed to ethics form
@@ -48,7 +60,10 @@ func (m *Controller) MarkUserAsEthicsAgreed(c *gin.Context) {
 		c.AbortWithStatus(401)
 		return
 	}
-	if err := m.db.SetUserAgreedToEthics(uid); err != nil {
+	if err := m.db.SetUserAgreedToEthics(uid); err == nil {
+		ses.Set("ethics", true)
+		ses.Save()
+
 		c.JSON(204, nil)
 	} else {
 		c.AbortWithStatus(500)

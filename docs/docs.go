@@ -1034,6 +1034,78 @@ const docTemplate = `{
                 }
             }
         },
+        "/magic/create": {
+            "put": {
+                "description": "# Magic Link Creation\nTo be able to create a magic link, the following conditions need to be fulfilled:\n- You are logged into StudyPhoenix as a regular user\n- The ` + "`" + `MAGIC_KEY_API_KEY` + "`" + ` environment variable is set to a string of greater than 10 characters\n- The key provided there is in the request body\n\nIf those conditions are fulfilled, you can create a new user and magic link combination (or multiple simultaneously).\nThe endpoint returns a list of the magic keys in the same order as the users in the array you sent to the backend\n",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "magic"
+                ],
+                "summary": "Create new users with magic",
+                "parameters": [
+                    {
+                        "description": "The user(s) to create, plus api key",
+                        "name": "payload",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/model.MagicLinkCreateRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/httputil.HTTPError"
+                        }
+                    }
+                }
+            }
+        },
+        "/magic/login": {
+            "get": {
+                "description": "# Magic Link Login\nUsers can login using a magic link (a link that automatically logs them in) through the GET ` + "`" + `/magic/login` + "`" + ` endpoint,\nand supply the ` + "`" + `magic` + "`" + ` query parameter, see below.\n\n## Example\nAssume your backend is deployed at ` + "`" + `api.mydomain.com` + "`" + `. Then, a valid magic link will looks something like this:\n` + "`" + `` + "`" + `` + "`" + `\nhttps://api.mydomain.com/magic/login?magic=\u003cmagic key\u003e\n` + "`" + `` + "`" + `` + "`" + `\nof course, with ` + "`" + `\u003cmagic key\u003e` + "`" + ` replaced by an actual magic key\n\n## Creation\nTo obtain such a ` + "`" + `magic` + "`" + ` query parameter (called a ` + "`" + `magic key` + "`" + `), create one using the PUT ` + "`" + `/magic/create` + "`" + ` endpoint to create a user.\nSee its documentation for usage\n",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "magic"
+                ],
+                "summary": "Logs a user in using a magic link",
+                "responses": {
+                    "307": {
+                        "description": "Temporary Redirect"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Internal Server Error"
+                    }
+                }
+            }
+        },
         "/subjects/associate/assets/{id}": {
             "patch": {
                 "description": "associates the specified asset(s) to this subject",
@@ -2265,6 +2337,12 @@ const docTemplate = `{
                     "type": "string",
                     "example": "jane.doe@example.com"
                 },
+                "group": {
+                    "type": "integer"
+                },
+                "ordering": {
+                    "type": "integer"
+                },
                 "username": {
                     "type": "string",
                     "example": "My Nice Username"
@@ -2650,6 +2728,49 @@ const docTemplate = `{
                 }
             }
         },
+        "model.MagicLinkCreateRequest": {
+            "type": "object",
+            "required": [
+                "apiKey",
+                "users"
+            ],
+            "properties": {
+                "apiKey": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 5
+                },
+                "users": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": [
+                            "group",
+                            "ordering",
+                            "username"
+                        ],
+                        "properties": {
+                            "group": {
+                                "description": "group is the mode the user should test",
+                                "type": "integer",
+                                "example": 1
+                            },
+                            "ordering": {
+                                "description": "The ordering of the A/B test. 0 is list first, 1 is tree first",
+                                "type": "integer",
+                                "example": 1
+                            },
+                            "username": {
+                                "type": "string",
+                                "maxLength": 100,
+                                "minLength": 4,
+                                "example": "magic"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "model.Settings": {
             "type": "object",
             "required": [
@@ -2968,6 +3089,10 @@ const docTemplate = `{
         {
             "description": "User data retrieval and deletion",
             "name": "user"
+        },
+        {
+            "description": "Magic login via login links",
+            "name": "magic"
         }
     ]
 }`

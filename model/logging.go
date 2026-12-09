@@ -1,6 +1,10 @@
 package model
 
-import "time"
+import (
+	"time"
+
+	"gorm.io/gorm"
+)
 
 type LogEventRequest struct {
 	Event     string    `json:"event" binding:"required,min=3,max=100,printascii" validate:"required"`
@@ -27,7 +31,7 @@ func (db *DBConnector) StoreLogs(uid uint, events []LogEventRequest) error {
 		})
 	}
 
-	if err := db.DB.Create(eventsData).Error; err != nil {
+	if err := gorm.G[[]LogEvent](db.DB).Create(ctx, &eventsData); err != nil {
 		return err
 	}
 

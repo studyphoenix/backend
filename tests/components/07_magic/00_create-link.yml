@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=https://schema.opencollection.com/opencollection/v1.0.0.json#/$defs/HttpRequest
+info:
+  type: http
+  name: Create magic links
+  seq: 1
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/magic/create"
+  body:
+    type: json
+    data: |
+      {
+        "apiKey": "magic_key_api_key_test_mode_studyphoenix",
+        "users": [
+          {
+            "username": "magic1",
+            "ordering": 1,
+            "group": 1
+          },
+          {
+            "username": "magic2",
+            "ordering": 2,
+            "group": 2
+          }
+        ]
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        bru.setVar("magiclink-0", res.body[0].split('?')[1])
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "201"
