@@ -22,6 +22,11 @@ func checkConfig(conf *Config) {
 		logr.Warn("DefaultRedirect was not configured, falling back to default")
 		(*conf).Urls.DefaultRedirect = conf.Urls.FrontendURL + "/app"
 	}
+	if (*conf).ApiKey != "" {
+		if len((*conf).ApiKey) < 20 {
+			logr.Fatal("MAGIC_KEY_API_KEY too short (min. 20 chars)")
+		}
+	}
 
 	logr.Info("Configuration loaded and validated successfully")
 }

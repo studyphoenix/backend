@@ -2749,16 +2749,19 @@
                         "properties": {
                             "group": {
                                 "description": "group is the mode the user should test",
-                                "type": "integer"
+                                "type": "integer",
+                                "example": 1
                             },
                             "ordering": {
                                 "description": "The ordering of the A/B test. 0 is list first, 1 is tree first",
-                                "type": "integer"
+                                "type": "integer",
+                                "example": 1
                             },
                             "username": {
                                 "type": "string",
                                 "maxLength": 100,
-                                "minLength": 4
+                                "minLength": 4,
+                                "example": "magic"
                             }
                         }
                     }

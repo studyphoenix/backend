@@ -10,15 +10,15 @@ import (
 type MagicLinkCreateRequest struct {
 	ApiKey string `json:"apiKey" binding:"required,min=5,max=100,printascii" validate:"required"`
 	Users  []struct {
-		Username string `json:"username" binding:"required,printascii,min=4,max=100" validate:"required"`
-		Group    uint   `json:"group" binding:"required" validate:"required"`    // group is the mode the user should test
-		Ordering uint   `json:"ordering" binding:"required" validate:"required"` // The ordering of the A/B test. 0 is list first, 1 is tree first
+		Username string `json:"username" binding:"required,printascii,min=4,max=100" validate:"required" example:"magic"`
+		Group    uint   `json:"group" binding:"required" validate:"required" example:"1"`    // group is the mode the user should test
+		Ordering uint   `json:"ordering" binding:"required" validate:"required" example:"1"` // The ordering of the A/B test. 0 is list first, 1 is tree first
 	} `json:"users" binding:"required,dive" validate:"required"`
 }
 
-func (db *DBConnector) LoginWithMagic(magic string) (uint, string, error) {
+func (db *DBConnector) LoginWithMagic(magic string) (User, error) {
 	user, err := gorm.G[User](db.DB).Where("magic = ?", magic).First(ctx)
-	return user.ID, user.Username, err
+	return user, err
 }
 
 func (db *DBConnector) CreateUserMagic(req MagicLinkCreateRequest) ([]string, error) {

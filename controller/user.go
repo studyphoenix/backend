@@ -30,7 +30,13 @@ func (*Controller) GetUserProfile(c *gin.Context) {
 		c.AbortWithStatus(401)
 		return
 	}
-	c.JSON(200, UserProfileResponse{Username: username, Email: email})
+	group, okGroup := ses.Get("group").(uint)
+	ordering, okOrdering := ses.Get("ordering").(uint)
+	if okGroup && okOrdering {
+		c.JSON(200, UserProfileResponse{Username: username, Email: email, Group: &group, Ordering: &ordering})
+	} else {
+		c.JSON(200, UserProfileResponse{Username: username, Email: email})
+	}
 }
 
 // Request handler to mark that user has agreed to ethics form

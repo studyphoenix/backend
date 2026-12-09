@@ -30,14 +30,17 @@ func (m *Controller) LoginUserUsingMagicLink(c *gin.Context) {
 		c.String(401, "The provided magic link is not tied to any user. Please verify that it is correct and try again")
 		return
 	}
-	uid, username, err := m.db.LoginWithMagic(magic)
+	user, err := m.db.LoginWithMagic(magic)
 	if err != nil {
 		c.AbortWithStatus(500)
 	} else {
 		ses := sessions.Default(c)
-		ses.Set("username", username)
+		ses.Set("username", user.Username)
 		ses.Set("email", "example@example.org")
-		ses.Set("userid", uid)
+		ses.Set("userid", user.ID)
+		ses.Set("group", user.Group)
+		ses.Set("ordering", user.Ordering)
+		ses.Set("jhid_auth", true)
 		ses.Save()
 
 		c.Redirect(307, m.db.Config.Urls.DefaultRedirect)

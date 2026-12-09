@@ -76,6 +76,11 @@ func (c *Controller) AddRoutes(r *gin.Engine) {
 	users.PUT("log", c.StoreLogs)
 	users.POST("ethics-agree", c.MarkUserAsEthicsAgreed)
 
+	// Magic
+	magic := r.Group("/magic")
+	magic.PUT("/create", oidclogin.EnsureLogin(false), c.CreateUserWithMagicLink)
+	magic.GET("/login", c.LoginUserUsingMagicLink)
+
 	// ── Healthcheck ──────────────────────────────────────────────────
 	r.GET("/healthz", func(c *gin.Context) { c.JSON(200, gin.H{"status": true}) })
 
