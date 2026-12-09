@@ -10,7 +10,7 @@ type UserProfileResponse struct {
 	Email        string `json:"email" example:"jane.doe@example.com"`
 	Group        *uint  `json:"group,omitempty" validate:"optional"`
 	Ordering     *uint  `json:"ordering,omitempty" validate:"optional"`
-	EthicsAgreed bool   `json:"ethicsAgreed,omitempty" validate:"optional"`
+	EthicsAgreed bool   `json:"ethicsAgreed"`
 }
 
 // Request handler to get a user's profile
@@ -27,7 +27,7 @@ func (*Controller) GetUserProfile(c *gin.Context) {
 	ses := sessions.Default(c)
 	username, ok := ses.Get("username").(string)
 	email, okEmail := ses.Get("email").(string)
-	ethics, okEthics := ses.Get("ethicsAgreed").(bool)
+	ethics, okEthics := ses.Get("ethics").(bool)
 	if !ok || !okEmail || !okEthics {
 		c.AbortWithStatus(401)
 		return
@@ -61,6 +61,9 @@ func (m *Controller) MarkUserAsEthicsAgreed(c *gin.Context) {
 		return
 	}
 	if err := m.db.SetUserAgreedToEthics(uid); err == nil {
+		ses.Set("ethics", true)
+		ses.Save()
+
 		c.JSON(204, nil)
 	} else {
 		c.AbortWithStatus(500)

@@ -108,11 +108,12 @@ func main() {
 	// └                                               ┘
 	db := model.Init(prod, &conf)
 	oidclogin.ConfigureFull(r, conf.Urls.BackendURL, conf.Urls.DefaultRedirect, func(userid, name, email string, c *gin.Context) {
-		uid := db.UpdateOrCreateUser(userid, name)
+		user := db.UpdateOrCreateUser(userid, name)
 		ses := sessions.Default(c)
-		ses.Set("userid", uid)
+		ses.Set("userid", user.ID)
 		ses.Set("username", name)
 		ses.Set("email", email)
+		ses.Set("ethics", user.EthicsAgreed)
 		ses.Save()
 	}, true, nil, prod)
 
