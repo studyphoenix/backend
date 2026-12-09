@@ -58,7 +58,7 @@ func (c *DBConnector) QueryFlashcards(query FlashcardQuery, uid uint) ([]Flashca
 		limit = int(*query.Limit)
 	}
 
-	if limit < 5 || limit > 50 {
+	if limit < 5 || limit > 100 {
 		limit = 25
 	}
 
