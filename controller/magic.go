@@ -74,7 +74,7 @@ func (m *Controller) CreateUserWithMagicLink(c *gin.Context) {
 		return
 	}
 
-	if *m.db.Config.ApiKey == "" || *m.db.Config.ApiKey != req.ApiKey {
+	if m.db.Config.ApiKey == nil || *m.db.Config.ApiKey != req.ApiKey {
 		logr.Warnf("Attempted to create magic link users without proper authentication from IP '%s'", c.ClientIP())
 		c.AbortWithStatus(401)
 		return
