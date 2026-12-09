@@ -17,7 +17,7 @@ type ApplicationUrls struct {
 type Config struct {
 	Datadir     string          `json:"dataDir"`
 	Urls        ApplicationUrls `json:"urls"`
-	ApiKey      string
+	ApiKey      *string
 	TestingMode bool
 }
 

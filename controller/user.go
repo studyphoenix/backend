@@ -30,6 +30,8 @@ func (*Controller) GetUserProfile(c *gin.Context) {
 		c.AbortWithStatus(401)
 		return
 	}
+
+	// Only send if both are present
 	group, okGroup := ses.Get("group").(uint)
 	ordering, okOrdering := ses.Get("ordering").(uint)
 	if okGroup && okOrdering {

@@ -36,10 +36,16 @@ func (m *Controller) LoginUserUsingMagicLink(c *gin.Context) {
 	} else {
 		ses := sessions.Default(c)
 		ses.Set("username", user.Username)
-		ses.Set("email", "example@example.org")
 		ses.Set("userid", user.ID)
+
+		// Placeholder email, as we don't know the actual email
+		ses.Set("email", "example@example.org")
+
+		// Set the group and ordering attributes (cached in session to reduce DB queries)
 		ses.Set("group", user.Group)
 		ses.Set("ordering", user.Ordering)
+
+		// Authorize the user
 		ses.Set("jhid_auth", true)
 		ses.Save()
 
@@ -68,7 +74,7 @@ func (m *Controller) CreateUserWithMagicLink(c *gin.Context) {
 		return
 	}
 
-	if m.db.Config.ApiKey == "" || m.db.Config.ApiKey != req.ApiKey {
+	if *m.db.Config.ApiKey == "" || *m.db.Config.ApiKey != req.ApiKey {
 		logr.Warnf("Attempted to create magic link users without proper authentication from IP '%s'", c.ClientIP())
 		c.AbortWithStatus(401)
 		return

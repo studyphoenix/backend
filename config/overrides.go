@@ -29,11 +29,12 @@ func loadEnvVarSettings(conf *Config) {
 		logr.Warn("Testing mode enabled")
 		(*conf).Urls.DefaultRedirect = "/"
 		(*conf).TestingMode = true
-		(*conf).ApiKey = "magic_key_api_key_test_mode_studyphoenix"
+		apikey := "magic_key_api_key_test_mode_studyphoenix"
+		(*conf).ApiKey = &apikey
 	}
 
 	magicApiKey, ok := os.LookupEnv("MAGIC_KEY_API_KEY")
 	if ok {
-		(*conf).ApiKey = magicApiKey
+		(*conf).ApiKey = &magicApiKey
 	}
 }
