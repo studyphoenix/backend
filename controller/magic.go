@@ -1,12 +1,13 @@
 package controller
 
 import (
-	"net/url"
+	"errors"
 
 	"github.com/TwiN/logr"
 	"github.com/gin-contrib/sessions"
 	"github.com/gin-gonic/gin"
 	"github.com/studyphoenix/backend/model"
+	"gorm.io/gorm"
 )
 
 // Request handler to mark that user has agreed to ethics form
@@ -21,18 +22,18 @@ import (
 // @Failure		500	{object}		nil
 // @Router		/magic/login [get]
 func (m *Controller) LoginUserUsingMagicLink(c *gin.Context) {
-	magic, err := url.QueryUnescape(c.Query("magic"))
-	if err != nil {
-		c.String(400, "The provided magic link is invalid. Verify it is correct and try again")
-		return
-	}
+	magic := c.Query("magic")
 	if len(magic) < 10 {
 		c.String(401, "The provided magic link is not tied to any user. Please verify that it is correct and try again")
 		return
 	}
 	user, err := m.db.LoginWithMagic(magic)
 	if err != nil {
-		c.AbortWithStatus(500)
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			c.AbortWithStatus(401)
+		} else {
+			c.AbortWithStatus(500)
+		}
 	} else {
 		ses := sessions.Default(c)
 		ses.Set("username", user.Username)
@@ -44,10 +45,16 @@ func (m *Controller) LoginUserUsingMagicLink(c *gin.Context) {
 		// Set the group and ordering attributes (cached in session to reduce DB queries)
 		ses.Set("group", user.Group)
 		ses.Set("ordering", user.Ordering)
+		ses.Set("ethics", user.EthicsAgreed)
 
 		// Authorize the user
 		ses.Set("jhid_auth", true)
-		ses.Save()
+		err := ses.Save()
+		if err != nil {
+			logr.Debugf("Failed to save session to store, error: %v", err)
+			c.Redirect(307, m.db.Config.Urls.DefaultRedirect+"?err=session-save")
+			return
+		}
 
 		c.Redirect(307, m.db.Config.Urls.DefaultRedirect)
 	}

@@ -6,10 +6,11 @@ import (
 )
 
 type UserProfileResponse struct {
-	Username string `json:"username" example:"My Nice Username"`
-	Email    string `json:"email" example:"jane.doe@example.com"`
-	Group    *uint  `json:"group,omitempty" validate:"optional"`
-	Ordering *uint  `json:"ordering,omitempty" validate:"optional"`
+	Username     string `json:"username" example:"My Nice Username"`
+	Email        string `json:"email" example:"jane.doe@example.com"`
+	Group        *uint  `json:"group,omitempty" validate:"optional"`
+	Ordering     *uint  `json:"ordering,omitempty" validate:"optional"`
+	EthicsAgreed bool   `json:"ethicsAgreed,omitempty" validate:"optional"`
 }
 
 // Request handler to get a user's profile
@@ -26,18 +27,19 @@ func (*Controller) GetUserProfile(c *gin.Context) {
 	ses := sessions.Default(c)
 	username, ok := ses.Get("username").(string)
 	email, okEmail := ses.Get("email").(string)
-	if !ok || !okEmail {
+	ethics, okEthics := ses.Get("ethicsAgreed").(bool)
+	if !ok || !okEmail || !okEthics {
 		c.AbortWithStatus(401)
 		return
 	}
 
 	// Only send if both are present
-	group, okGroup := ses.Get("group").(uint)
-	ordering, okOrdering := ses.Get("ordering").(uint)
+	group, okGroup := ses.Get("group").(*uint)
+	ordering, okOrdering := ses.Get("ordering").(*uint)
 	if okGroup && okOrdering {
-		c.JSON(200, UserProfileResponse{Username: username, Email: email, Group: &group, Ordering: &ordering})
+		c.JSON(200, UserProfileResponse{Username: username, Email: email, Group: group, Ordering: ordering, EthicsAgreed: ethics})
 	} else {
-		c.JSON(200, UserProfileResponse{Username: username, Email: email})
+		c.JSON(200, UserProfileResponse{Username: username, Email: email, EthicsAgreed: ethics})
 	}
 }
 
