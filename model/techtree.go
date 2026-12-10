@@ -29,12 +29,12 @@ func (c *DBConnector) GetTechTreeForSubject(subjectid uint, uid uint) ([]Subtopi
 	return gorm.G[Subtopic](c.DB).Where("subject_id = ? AND user_id = ?", subjectid, uid).Preload("Children", nil).Find(ctx)
 }
 
-func (c *DBConnector) BulkCreateTechTreeForSubject(req CreateSubtopicBulkRequest, uid uint) bool {
+func (c *DBConnector) BulkCreateTechTreeForSubject(req CreateSubtopicBulkRequest, uid uint) error {
 	_, err := c.GetSubject(req.SubjectID, uid)
 
 	if err != nil {
 		logr.Errorf("[TECH TREE] Could not retrieve subject with error, %v", err)
-		return false
+		return err
 	}
 
 	err = c.DB.Transaction(func(tx *gorm.DB) error {
@@ -80,8 +80,8 @@ func (c *DBConnector) BulkCreateTechTreeForSubject(req CreateSubtopicBulkRequest
 
 	if err != nil {
 		logr.Errorf("%v", err)
-		return false
+		return err
 	} else {
-		return true
+		return nil
 	}
 }

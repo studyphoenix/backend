@@ -72,10 +72,11 @@ func (m *Controller) BulkCreateSubjectTechTree(c *gin.Context) {
 		return
 	}
 
-	ok = m.db.BulkCreateTechTreeForSubject(req, uid)
-	if ok {
+	err = m.db.BulkCreateTechTreeForSubject(req, uid)
+	if err == nil {
 		c.JSON(201, nil)
 	} else {
+		logr.Debugf("Failed to bulk-create tech tree. %v", err)
 		httputil.NewError(c, 500, errors.New("Cannot create tech tree. See server logs"))
 		c.Abort()
 		return

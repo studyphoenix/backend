@@ -43,7 +43,6 @@ func (db *DBConnector) CreateUserMagic(req MagicLinkCreateRequest) ([]string, er
 				AnswerInBulletPoints: false,
 				RestrictToSources:    false,
 			},
-			Subjects: GetTechTreeForABTest(),
 		})
 	}
 
