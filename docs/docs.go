@@ -947,6 +947,12 @@ const docTemplate = `{
                         "in": "query"
                     },
                     {
+                        "type": "string",
+                        "description": "The subtopics the results should be associated with, separated by '-', e.g. 'subtopics=1-2-3'",
+                        "name": "subtopics",
+                        "in": "query"
+                    },
+                    {
                         "type": "integer",
                         "description": "The minimum number of times the flashcard was completed",
                         "name": "minCompletionCount",

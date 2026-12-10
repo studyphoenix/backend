@@ -2,6 +2,8 @@ package model
 
 import (
 	"errors"
+	"strconv"
+	"strings"
 
 	"gorm.io/gorm"
 )
@@ -12,6 +14,7 @@ type FlashcardQuery struct {
 	Offset             *uint   `form:"offset" binding:"omitempty,min=5,max=50"` // OFFSET
 	Limit              *uint   `form:"count" binding:"omitempty,min=5,max=50"`  // LIMIT
 	SubtopicID         *uint   `form:"subtopicId" binding:"omitempty,min=0"`
+	Subtopics          *string `form:"subtopics" binding:"omitempty"`
 	MinCompletionCount *uint   `form:"minCompletionCount" binding:"omitempty,numeric,min=0"`
 	MaxCompletionCount *uint   `form:"maxCompletionCount" binding:"omitempty,numeric,min=0"`
 }
@@ -40,6 +43,21 @@ func (c *DBConnector) QueryFlashcards(query FlashcardQuery, uid uint) ([]Flashca
 	// SubtopicID
 	if query.SubtopicID != nil {
 		sq := c.DB.Select("flashcard_id").Where("subtopic_id = ?", *query.SubtopicID).Table("subtopics_flashcards")
+		sql = sql.Where("id IN (?)", sq)
+	}
+
+	// Multiple subtopics
+	if query.Subtopics != nil {
+		strs := strings.Split(*query.Subtopics, "-")
+		ids := []uint{}
+		for _, str := range strs {
+			val, err := strconv.ParseUint(str, 10, 32)
+			if err != nil {
+				return nil, err
+			}
+			ids = append(ids, uint(val))
+		}
+		sq := c.DB.Select("flashcard_id").Where("subtopic_id IN ?", ids).Table("subtopics_flashcards")
 		sql = sql.Where("id IN (?)", sq)
 	}
 
