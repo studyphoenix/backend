@@ -2,7 +2,6 @@ package model
 
 type MediaTypeExtensionMap map[string]string
 
-// TODO: support more media types
 var MEDIA_TYPE_MAP = map[string]string{
 	"application/pdf":          "pdf",
 	"application/json":         "json",

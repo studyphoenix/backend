@@ -19,7 +19,6 @@ type ChatMessage struct {
 	UserMessage  string    `json:"userMessage" example:"Explain why ..."`
 	ModelMessage string    `json:"modelMessage" example:"Certianly! This..."`
 	Summary      string    `json:"summary" example:"summary for this message pair"`
-	// TODO: What other fields?
 }
 
 type CreateChatRequest struct {
