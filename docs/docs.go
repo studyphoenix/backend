@@ -2912,6 +2912,11 @@ const docTemplate = `{
                     "maxLength": 22,
                     "minLength": 3
                 },
+                "progress": {
+                    "type": "integer",
+                    "maximum": 100,
+                    "minimum": 0
+                },
                 "tempId": {
                     "type": "integer"
                 }
