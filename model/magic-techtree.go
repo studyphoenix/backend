@@ -7,10 +7,10 @@ import (
 	"gorm.io/gorm"
 )
 
-const SUBJECT_ONE_NAME = "subject 1"
-const SUBJECT_ONE_ICON = ""
-const SUBJECT_TWO_NAME = "subject 2"
-const SUBJECT_TWO_ICON = ""
+const SUBJECT_ONE_NAME = "Neuroinformatics"
+const SUBJECT_ONE_ICON = "mdi-head-snowflake"
+const SUBJECT_TWO_NAME = "Power markets"
+const SUBJECT_TWO_ICON = "mdi-finance"
 
 func (c *DBConnector) CreateTechTreeForUsers(users []uint) error {
 	err := c.DB.Transaction(func(tx *gorm.DB) error {
