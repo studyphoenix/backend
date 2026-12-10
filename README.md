@@ -29,3 +29,10 @@ Run the provided script in the `testing` directory after spinning up the backend
 ./launch.sh testing
 ```
 This will start the backend in testing mode (i.e. with some extra routes to facilitate the tests, such as allowing userID switching for Access Control tests)
+
+## Convert techtree create format to go structs
+Use the following `nvim` substitute commands to convert the format in text (first is for subtopic, second for edge):
+```vimscript
+'<,'>s/\v\{ \"tempId\": ([0-9]+), \"name\": (.*)\, \"icon\": (.*) \},?/SubtopicCreate\{ TempID: \1, Name: \2, Icon: new\(\3\) \},/g
+'<,'>s/\v\{ \"from\": ([0-9]+), \"to\": ([0-9]+) \},?/Edge{ From: \1, To: \2 },\r/g
+```

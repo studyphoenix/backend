@@ -43,8 +43,10 @@ func (m *Controller) LoginUserUsingMagicLink(c *gin.Context) {
 		ses.Set("email", "example@example.org")
 
 		// Set the group and ordering attributes (cached in session to reduce DB queries)
-		ses.Set("group", user.Group)
-		ses.Set("ordering", user.Ordering)
+		if user.Group != nil && user.Ordering != nil {
+			ses.Set("group", *user.Group)
+			ses.Set("ordering", *user.Ordering)
+		}
 		ses.Set("ethics", user.EthicsAgreed)
 
 		// Authorize the user

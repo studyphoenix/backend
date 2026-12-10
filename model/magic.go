@@ -8,7 +8,7 @@ import (
 )
 
 type MagicLinkCreateRequest struct {
-	ApiKey string `json:"apiKey" binding:"required,min=5,max=100,printascii" validate:"required"`
+	ApiKey string `json:"apiKey" binding:"required,min=5,max=100,printascii" validate:"required" example:"magic_key_api_key_test_mode_studyphoenix"`
 	Users  []struct {
 		Username string `json:"username" binding:"required,printascii,min=4,max=100" validate:"required" example:"magic"`
 		Group    *uint  `json:"group" binding:"required" validate:"required" example:"1"`    // group is the mode the user should test
@@ -46,7 +46,17 @@ func (db *DBConnector) CreateUserMagic(req MagicLinkCreateRequest) ([]string, er
 		})
 	}
 
-	err = gorm.G[[]User](db.DB).Create(ctx, &users)
+	result := gorm.WithResult()
+	err = gorm.G[[]User](db.DB, result).Create(ctx, &users)
+	if err != nil {
+		return nil, err
+	}
+
+	userIds := []uint{}
+	for _, u := range users {
+		userIds = append(userIds, u.ID)
+	}
+	err = db.CreateTechTreeForUsers(userIds)
 	if err != nil {
 		return nil, err
 	}

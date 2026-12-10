@@ -1,6 +1,7 @@
 package controller
 
 import (
+	"github.com/TwiN/logr"
 	"github.com/gin-contrib/sessions"
 	"github.com/gin-gonic/gin"
 )
@@ -34,11 +35,12 @@ func (*Controller) GetUserProfile(c *gin.Context) {
 	}
 
 	// Only send if both are present
-	group, okGroup := ses.Get("group").(*uint)
-	ordering, okOrdering := ses.Get("ordering").(*uint)
+	group, okGroup := ses.Get("group").(uint)
+	ordering, okOrdering := ses.Get("ordering").(uint)
 	if okGroup && okOrdering {
-		c.JSON(200, UserProfileResponse{Username: username, Email: email, Group: group, Ordering: ordering, EthicsAgreed: ethics})
+		c.JSON(200, UserProfileResponse{Username: username, Email: email, Group: &group, Ordering: &ordering, EthicsAgreed: ethics})
 	} else {
+		logr.Debug("No user ordering or group!")
 		c.JSON(200, UserProfileResponse{Username: username, Email: email, EthicsAgreed: ethics})
 	}
 }
