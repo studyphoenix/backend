@@ -1036,7 +1036,7 @@ const docTemplate = `{
         },
         "/magic/create": {
             "put": {
-                "description": "# Magic Link Creation\nTo be able to create a magic link, the following conditions need to be fulfilled:\n- You are logged into StudyPhoenix as a regular user\n- The ` + "`" + `MAGIC_KEY_API_KEY` + "`" + ` environment variable is set to a string of greater than 10 characters\n- The key provided there is in the request body\n\nIf those conditions are fulfilled, you can create a new user and magic link combination (or multiple simultaneously).\nThe endpoint returns a list of the magic keys in the same order as the users in the array you sent to the backend\n",
+                "description": "# Magic Link Creation\nTo be able to create a magic link, the following conditions need to be fulfilled:\n- You are logged into StudyPhoenix as a regular user\n- The ` + "`" + `MAGIC_KEY_API_KEY` + "`" + ` environment variable is set to a string of greater than 20 characters\n- The key provided there is in the request body\n\nIf those conditions are fulfilled, you can create a new user and magic link combination (or multiple simultaneously).\nThe endpoint returns a list of the magic keys in the same order as the users in the array you sent to the backend\n",
                 "produces": [
                     "application/json"
                 ],
@@ -2330,12 +2330,16 @@ const docTemplate = `{
             "type": "object",
             "required": [
                 "email",
+                "ethicsAgreed",
                 "username"
             ],
             "properties": {
                 "email": {
                     "type": "string",
                     "example": "jane.doe@example.com"
+                },
+                "ethicsAgreed": {
+                    "type": "boolean"
                 },
                 "group": {
                     "type": "integer"
@@ -2738,7 +2742,8 @@ const docTemplate = `{
                 "apiKey": {
                     "type": "string",
                     "maxLength": 100,
-                    "minLength": 5
+                    "minLength": 5,
+                    "example": "magic_key_api_key_test_mode_studyphoenix"
                 },
                 "users": {
                     "type": "array",
