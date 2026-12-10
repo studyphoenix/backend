@@ -9,9 +9,10 @@ import (
 )
 
 type SubtopicCreate struct {
-	TempID uint    `json:"tempId" validate:"required" binding:"required,numeric"`
-	Name   string  `json:"name" validate:"required" binding:"required,max=22,min=3"`
-	Icon   *string `json:"icon" validate:"optional" binding:"omitempty,max=100,min=0,printascii"`
+	TempID   uint    `json:"tempId" validate:"required" binding:"required,numeric"`
+	Name     string  `json:"name" validate:"required" binding:"required,max=22,min=3"`
+	Icon     *string `json:"icon" validate:"optional" binding:"omitempty,max=100,min=0,printascii"`
+	Progress *uint   `json:"progress" validate:"optional" binding:"omitempty,max=100,min=0"`
 }
 
 type Edge struct {
@@ -46,7 +47,7 @@ func (c *DBConnector) BulkCreateTechTreeForSubject(req CreateSubtopicBulkRequest
 
 		for _, v := range req.Subtopics {
 			subtopicId, ok := c.CreateSubtopic(CreateSubtopicRequest{
-				Progress: 0,
+				Progress: dereferenceOrDefault(v.Progress, 0),
 				Name:     v.Name,
 				Icon:     dereferenceOrDefault(v.Icon, ""),
 				Subject:  req.SubjectID,
