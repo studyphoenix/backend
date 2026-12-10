@@ -22,6 +22,7 @@ import (
 // @Param 		count query uint false "The maximum number of results to return. Defaults to 25"
 // @Param 		offset query uint false "The offset in the results list. Defaults to 0"
 // @Param 		subtopicId query uint false "The subtopic the results should be associated with"
+// @Param 		subtopics query string false "The subtopics the results should be associated with, separated by '-', e.g. 'subtopics=1-2-3'"
 // @Param 		minCompletionCount query uint false "The minimum number of times the flashcard was completed"
 // @Param 		maxCompletionCount query uint false "The maximum number of times the flashcard was completed"
 // @Success		200	{object}		[]model.Flashcard
