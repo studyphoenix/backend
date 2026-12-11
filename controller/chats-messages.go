@@ -96,10 +96,44 @@ func (m *Controller) UpdateChatMessage(c *gin.Context) {
 	}
 }
 
-// Request handler to delete a delete a chat message
+// Request handler to clear all chat messages of a chat
 //
-// @Summary 	Deletes the given subject
-// @Description	Deletes the given subject including all subtopics, assets and flashcards.
+// @Summary 	Clears all chat messages of the given chat
+// @Description	Clears all chat messages of the given chat. If you only need bulk delete, a new endpoint is needed
+// @Tags		chats
+// @Produce		json
+// @Param 		id path string true "The id of the chat to clear its messages"
+// @Success		204	{object}		nil
+// @Failure		400	{object}		nil
+// @Failure		401	{object}		nil
+// @Failure 	404 {object} 		nil "chat not found"
+// @Failure		500	{object}		httputil.HTTPError
+// @Router		/chats/clear/{id} [delete]
+func (m *Controller) ClearChatMessages(c *gin.Context) {
+	id, err := strconv.ParseUint(c.Param("id"), 10, 32)
+	if err != nil {
+		c.AbortWithStatus(400)
+		return
+	}
+
+	uid, ok := sessions.Default(c).Get("userid").(uint)
+	if !ok {
+		c.AbortWithStatus(401)
+		return
+	}
+
+	if err := m.db.ClearChatMessages(uint(id), uid); err != nil {
+		logr.Errorf("Failed to clear the chat messages of chat %d with error %v", id, err)
+		c.JSON(404, nil)
+	} else {
+		c.JSON(204, nil)
+	}
+}
+
+// Request handler to delete a chat message
+//
+// @Summary 	Deletes the given chat message
+// @Description	Deletes the given chat message, when applicable
 // @Tags		chats
 // @Produce		json
 // @Param 		id path string true "The id of the chat message to delete"

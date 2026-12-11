@@ -30,6 +30,7 @@ func (c *Controller) AddRoutes(r *gin.Engine) {
 	chats.DELETE("messages/delete/:id", c.DeleteChatMessage)
 	chats.PATCH("messages/update/:id", c.UpdateChatMessage)
 	chats.PATCH("update/:id", c.UpdateChat)
+	chats.DELETE("clear/:id", c.ClearChatMessages)
 
 	// Flashcards
 	flashcards := r.Group("/flashcards", oidclogin.EnsureLogin(false))
