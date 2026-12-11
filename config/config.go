@@ -15,10 +15,11 @@ type ApplicationUrls struct {
 }
 
 type Config struct {
-	Datadir     string          `json:"dataDir"`
-	Urls        ApplicationUrls `json:"urls"`
-	ApiKey      *string
-	TestingMode bool
+	Datadir            string          `json:"dataDir"`
+	Urls               ApplicationUrls `json:"urls"`
+	MagicRequiresLogin *bool
+	ApiKey             *string
+	TestingMode        bool
 }
 
 func Load() Config {
