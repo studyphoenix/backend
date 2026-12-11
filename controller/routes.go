@@ -79,7 +79,16 @@ func (c *Controller) AddRoutes(r *gin.Engine) {
 
 	// Magic
 	magic := r.Group("/magic")
-	magic.PUT("/create", oidclogin.EnsureLogin(false), c.CreateUserWithMagicLink)
+	if (*c.db.Config).ApiKey != nil {
+		if (*c.db.Config).MagicRequiresLogin == nil || !*(*c.db.Config).MagicRequiresLogin {
+			magic.PUT("/create", oidclogin.EnsureLogin(false), c.CreateUserWithMagicLink)
+		} else {
+			logr.Warn("Magic link creation requires no login and is only protected by the api key")
+			magic.PUT("/create", c.CreateUserWithMagicLink)
+		}
+	} else {
+		logr.Debug("Magic link creation disabled because the api key is not set")
+	}
 	magic.GET("/login", c.LoginUserUsingMagicLink)
 
 	// ── Healthcheck ──────────────────────────────────────────────────

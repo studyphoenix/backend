@@ -8,6 +8,7 @@ BACKEND_URL=<url of the application>
 DEFAULT_REDIRECT=<url to redirect to upon login>
 TEST_MODE=true # used for running the tests via bruno
 MAGIC_KEY_API_KEY=<key> # for creating magic link users
+MAGIC_KEY_NO_LOGIN=true # if you want to disable magic key creation requiring main login
 ```
 
 ## Development

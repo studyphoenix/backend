@@ -337,6 +337,47 @@ const docTemplate = `{
                 }
             }
         },
+        "/chats/clear/{id}": {
+            "delete": {
+                "description": "Clears all chat messages of the given chat. If you only need bulk delete, a new endpoint is needed",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "chats"
+                ],
+                "summary": "Clears all chat messages of the given chat",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "The id of the chat to clear its messages",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "404": {
+                        "description": "chat not found"
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/httputil.HTTPError"
+                        }
+                    }
+                }
+            }
+        },
         "/chats/create": {
             "put": {
                 "description": "Creates a new chat linked to the current user",
@@ -514,14 +555,14 @@ const docTemplate = `{
         },
         "/chats/messages/delete/{id}": {
             "delete": {
-                "description": "Deletes the given subject including all subtopics, assets and flashcards.",
+                "description": "Deletes the given chat message, when applicable",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "chats"
                 ],
-                "summary": "Deletes the given subject",
+                "summary": "Deletes the given chat message",
                 "parameters": [
                     {
                         "type": "string",

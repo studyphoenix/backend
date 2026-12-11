@@ -2,6 +2,7 @@ package config
 
 import (
 	"os"
+	"strconv"
 
 	"github.com/TwiN/logr"
 )
@@ -36,5 +37,15 @@ func loadEnvVarSettings(conf *Config) {
 	magicApiKey, ok := os.LookupEnv("MAGIC_KEY_API_KEY")
 	if ok {
 		(*conf).ApiKey = &magicApiKey
+	}
+
+	magicKeyNoLogin, ok := os.LookupEnv("MAGIC_KEY_NO_LOGIN")
+	if ok {
+		active, err := strconv.ParseBool(magicKeyNoLogin)
+		if err != nil {
+			(*conf).MagicRequiresLogin = new(false)
+		} else {
+			(*conf).MagicRequiresLogin = &active
+		}
 	}
 }
