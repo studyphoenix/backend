@@ -109,7 +109,7 @@ func (c *DBConnector) deleteAssetWithoutTransaction(id uint, uid uint) (string, 
 		}
 	}
 
-	fpath := filepath.Join(c.Config.Datadir, strconv.FormatUint(uint64(id), 10)+"."+MEDIA_TYPE_MAP[asset.MediaType])
+	fpath := filepath.Join((*c.Config).Datadir, "assets", strconv.FormatUint(uint64(id), 10)+"."+MEDIA_TYPE_MAP[asset.MediaType])
 
 	return fpath, nil
 }
