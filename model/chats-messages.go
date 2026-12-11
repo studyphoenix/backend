@@ -1,6 +1,7 @@
 package model
 
 import (
+	"errors"
 	"fmt"
 	"time"
 
@@ -10,6 +11,22 @@ import (
 
 func (c *DBConnector) GetChatMessage(id uint) (ChatMessage, error) {
 	return gorm.G[ChatMessage](c.DB).Where("id = ?", id).First(ctx)
+}
+
+func (c *DBConnector) ClearChatMessages(id uint, uid uint) error {
+	_, err := c.GetChat(id, uid)
+	if err != nil {
+		return err
+	}
+
+	rows, err := gorm.G[ChatMessage](c.DB).Where("chat_id = ?", id).Delete(ctx)
+	if err != nil {
+		return errors.New("ERR_NO_ROWS")
+	} else if rows == 0 {
+		return err
+	}
+
+	return nil
 }
 
 func (c *DBConnector) UpdateChatMessage(id uint, req UpdateChatMessageRequest, uid uint) bool {
