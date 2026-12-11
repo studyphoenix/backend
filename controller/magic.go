@@ -51,6 +51,7 @@ func (m *Controller) LoginUserUsingMagicLink(c *gin.Context) {
 
 		// Authorize the user
 		ses.Set("jhid_auth", true)
+		ses.Set("jhid_uid", "magic")
 		err := ses.Save()
 		if err != nil {
 			logr.Debugf("Failed to save session to store, error: %v", err)
