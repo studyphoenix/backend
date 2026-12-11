@@ -106,6 +106,29 @@ func (c *DBConnector) CreateTechTreeForUsers(users []uint) error {
 			SubtopicCreate{TempID: 15, Name: "HPFC", Icon: new("mdi-sitemap")},
 			SubtopicCreate{TempID: 16, Name: "Risk Management", Icon: new("mdi-sitemap")},
 		)
+		subjectTwoEdges = append(subjectTwoEdges,
+			Edge{From: 1, To: 2},
+			Edge{From: 1, To: 3},
+			Edge{From: 1, To: 4},
+			Edge{From: 2, To: 5},
+			Edge{From: 2, To: 6},
+			Edge{From: 2, To: 7},
+			Edge{From: 5, To: 9},
+			Edge{From: 6, To: 9},
+			Edge{From: 9, To: 12},
+			Edge{From: 12, To: 16},
+			Edge{From: 7, To: 15},
+			Edge{From: 3, To: 8},
+			Edge{From: 4, To: 8},
+			Edge{From: 8, To: 10},
+			Edge{From: 8, To: 11},
+			Edge{From: 10, To: 13},
+			Edge{From: 11, To: 13},
+			Edge{From: 13, To: 14},
+			Edge{From: 13, To: 15},
+			Edge{From: 15, To: 16},
+		)
+
 		for _, subject := range subjects {
 			switch subject.Name {
 			case SUBJECT_ONE_NAME:
