@@ -3,6 +3,8 @@ package model
 import (
 	"context"
 	"log"
+	"os"
+	"path/filepath"
 
 	"github.com/studyphoenix/backend/config"
 	"gorm.io/driver/sqlite"
@@ -30,10 +32,12 @@ func Init(prod bool, conf *config.Config) *DBConnector {
 		}
 	}
 
-	db, err := gorm.Open(sqlite.Open("studyphoenix.db"), &gormConf)
+	db, err := gorm.Open(sqlite.Open(filepath.Join((*conf).Datadir, "studyphoenix.db")), &gormConf)
 	if err != nil {
 		log.Fatal("[DB] Failed to connect to DB with error", err)
 	}
+
+	os.Mkdir(filepath.Join((*conf).Datadir, "assets"), 740)
 
 	// FIXME: Only used if using sqlite db
 	db.Exec("PRAGMA foreign_keys = ON")
