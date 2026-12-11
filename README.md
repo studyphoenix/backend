@@ -7,6 +7,7 @@ FRONTEND_URL=<url to frontend>
 BACKEND_URL=<url of the application>
 DEFAULT_REDIRECT=<url to redirect to upon login>
 TEST_MODE=true # used for running the tests via bruno
+MAGIC_KEY_API_KEY=<key> # for creating magic link users
 ```
 
 ## Development
