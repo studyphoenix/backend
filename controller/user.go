@@ -12,6 +12,7 @@ type UserProfileResponse struct {
 	Group        *uint  `json:"group,omitempty" validate:"optional"`
 	Ordering     *uint  `json:"ordering,omitempty" validate:"optional"`
 	EthicsAgreed bool   `json:"ethicsAgreed"`
+	UserID       uint   `json:"userId"`
 }
 
 // Request handler to get a user's profile
@@ -29,7 +30,8 @@ func (*Controller) GetUserProfile(c *gin.Context) {
 	username, ok := ses.Get("username").(string)
 	email, okEmail := ses.Get("email").(string)
 	ethics, okEthics := ses.Get("ethics").(bool)
-	if !ok || !okEmail || !okEthics {
+	userid, okUserId := ses.Get("userid").(uint)
+	if !ok || !okEmail || !okEthics || !okUserId {
 		c.AbortWithStatus(401)
 		return
 	}
@@ -38,10 +40,10 @@ func (*Controller) GetUserProfile(c *gin.Context) {
 	group, okGroup := ses.Get("group").(uint)
 	ordering, okOrdering := ses.Get("ordering").(uint)
 	if okGroup && okOrdering {
-		c.JSON(200, UserProfileResponse{Username: username, Email: email, Group: &group, Ordering: &ordering, EthicsAgreed: ethics})
+		c.JSON(200, UserProfileResponse{Username: username, Email: email, Group: &group, Ordering: &ordering, EthicsAgreed: ethics, UserID: userid})
 	} else {
 		logr.Debug("No user ordering or group!")
-		c.JSON(200, UserProfileResponse{Username: username, Email: email, EthicsAgreed: ethics})
+		c.JSON(200, UserProfileResponse{Username: username, Email: email, EthicsAgreed: ethics, UserID: userid})
 	}
 }
 

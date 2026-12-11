@@ -2378,6 +2378,7 @@ const docTemplate = `{
             "required": [
                 "email",
                 "ethicsAgreed",
+                "userId",
                 "username"
             ],
             "properties": {
@@ -2392,6 +2393,9 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "ordering": {
+                    "type": "integer"
+                },
+                "userId": {
                     "type": "integer"
                 },
                 "username": {

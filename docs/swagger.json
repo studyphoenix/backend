@@ -2375,6 +2375,7 @@
             "required": [
                 "email",
                 "ethicsAgreed",
+                "userId",
                 "username"
             ],
             "properties": {
@@ -2389,6 +2390,9 @@
                     "type": "integer"
                 },
                 "ordering": {
+                    "type": "integer"
+                },
+                "userId": {
                     "type": "integer"
                 },
                 "username": {
