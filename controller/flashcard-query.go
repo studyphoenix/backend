@@ -45,7 +45,6 @@ func (m *Controller) QueryFlashcards(c *gin.Context) {
 		return
 	}
 	flashcards, err := m.db.QueryFlashcards(req, uid)
-	logr.Debugf("Count: %d", len(flashcards))
 	if err != nil {
 		httputil.NewError(c, 500, errors.New("Failed to process query request"))
 		c.Abort()

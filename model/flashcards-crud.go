@@ -12,10 +12,10 @@ func (c *DBConnector) GetFlashcard(id uint, uid uint) (Flashcard, error) {
 	return gorm.G[Flashcard](c.DB).Where("id = ? AND user_id = ?", id, uid).First(ctx)
 }
 
-func (c *DBConnector) UpdateFlashcard(id uint, req UpdateFlashcardRequest, uid uint) bool {
+func (c *DBConnector) UpdateFlashcard(id uint, req UpdateFlashcardRequest, uid uint) error {
 	flashcard, err := c.GetFlashcard(id, uid)
 	if err != nil {
-		return false
+		return err
 	}
 
 	flashcard.Content = dereferenceOrDefault(req.Content, flashcard.Content)
@@ -23,13 +23,10 @@ func (c *DBConnector) UpdateFlashcard(id uint, req UpdateFlashcardRequest, uid u
 	flashcard.Score = dereferenceOrDefault(req.Score, flashcard.Score)
 	flashcard.UpdatedAt = time.Now()
 
-	if c.DB.Save(&flashcard).Error != nil {
-		return false
-	}
-	return true
+	return c.DB.Save(&flashcard).Error
 }
 
-func (c *DBConnector) CreateFlashcard(req CreateFlashcardRequest, userid uint) (uint, bool) {
+func (c *DBConnector) CreateFlashcard(req CreateFlashcardRequest, userid uint) (uint, error) {
 	flashcard := Flashcard{
 		Name:      req.Name,
 		Content:   req.Content,
@@ -41,9 +38,9 @@ func (c *DBConnector) CreateFlashcard(req CreateFlashcardRequest, userid uint) (
 	result := gorm.WithResult()
 	err := gorm.G[Flashcard](c.DB, result).Create(ctx, &flashcard)
 	if err != nil {
-		return 0, false
+		return 0, err
 	}
-	return flashcard.ID, true
+	return flashcard.ID, err
 }
 
 func (c *DBConnector) BulkCreateFlashcard(req []CreateFlashcardRequest, userid uint) ([]uint, error) {

@@ -39,12 +39,13 @@ func (m *Controller) CreateFlashcard(c *gin.Context) {
 		c.AbortWithStatus(401)
 		return
 	}
-	id, ok := m.db.CreateFlashcard(req, uid)
-	if ok {
+	id, err := m.db.CreateFlashcard(req, uid)
+	if err == nil {
 		c.JSON(201, CreatedResponse{
 			Id: id,
 		})
 	} else {
+		logr.Debugf("Failed to create flashcard, error: %v", err)
 		httputil.NewError(c, 500, errors.New("ERR_CREATE_FLASHCARD"))
 		c.Abort()
 	}
@@ -114,6 +115,7 @@ func (m *Controller) GetFlashcard(c *gin.Context) {
 
 	chat, err := m.db.GetFlashcard(uint(id), uid)
 	if err != nil {
+		logr.Debugf("Failed to get flashcard, error: %v", err)
 		c.AbortWithStatus(404)
 		return
 	}
@@ -155,9 +157,11 @@ func (m *Controller) UpdateFlashcard(c *gin.Context) {
 		return
 	}
 
-	if m.db.UpdateFlashcard(uint(id), req, uid) {
+	err = m.db.UpdateFlashcard(uint(id), req, uid)
+	if err == nil {
 		c.JSON(204, nil)
 	} else {
+		logr.Debugf("Failed to update flashcard, error: %v", err)
 		c.JSON(404, nil)
 	}
 }
