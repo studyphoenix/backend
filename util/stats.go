@@ -13,6 +13,6 @@ func PrintStats(db *model.DBConnector) {
 	} else {
 		logr.Debugf(
 			"\n\nStatistics\n--------------\n  Users: %d\n  Subjects: %d\n  Subtopics: %d\n  Assets: %d\n  Chats: %d\n  Messages: %d\n  Log Events: %d\n--------------\n\n",
-			stats.UserCount, stats.SubjectCount, stats.SubtopicCount, stats.AssetCount, stats.ChatCount, stats.ChatMessageCount)
+			stats.UserCount, stats.SubjectCount, stats.SubtopicCount, stats.AssetCount, stats.ChatCount, stats.ChatMessageCount, stats.LogEvents)
 	}
 }
