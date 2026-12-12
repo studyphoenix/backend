@@ -47,5 +47,6 @@ func DefaultHeaders(c *gin.Context) {
 	c.Header("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
 	c.Header("Referrer-Policy", "strict-origin")
 	c.Header("X-Content-Type-Options", "nosniff")
+	c.Header("Cache-Control", "no-cache")
 	c.Next()
 }
