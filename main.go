@@ -91,7 +91,7 @@ func main() {
 		secret = "secret"
 	}
 	store := memstore.NewStore([]byte(secret))
-	if prod {
+	if prod && !conf.TestingMode {
 		store.Options(sessions.Options{
 			Path:     "/",
 			MaxAge:   86400,
