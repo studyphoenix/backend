@@ -1,6 +1,6 @@
 # Magic Link Creation
 To be able to create a magic link, the following conditions need to be fulfilled:
-- You are logged into StudyPhoenix as a regular user
+- You are logged into StudyPhoenix as a regular user (unless `MAGIC_KEY_NO_LOGIN=true` is set)
 - The `MAGIC_KEY_API_KEY` environment variable is set to a string of greater than 20 characters
 - The key provided there is in the request body
 
