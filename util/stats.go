@@ -12,7 +12,7 @@ func PrintStats(db *model.DBConnector) {
 		logr.Debugf("Failed to get instance stats with error %v", err)
 	} else {
 		logr.Debugf(
-			"\n\nStatistics\n--------------\n  Users: %d\n  Subjects: %d\n  Subtopics: %d\n  Assets: %d\n  Chats: %d\n  Messages: %d\n--------------\n\n",
+			"\n\nStatistics\n--------------\n  Users: %d\n  Subjects: %d\n  Subtopics: %d\n  Assets: %d\n  Chats: %d\n  Messages: %d\n  Log Events: %d\n--------------\n\n",
 			stats.UserCount, stats.SubjectCount, stats.SubtopicCount, stats.AssetCount, stats.ChatCount, stats.ChatMessageCount)
 	}
 }

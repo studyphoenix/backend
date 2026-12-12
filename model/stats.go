@@ -15,6 +15,7 @@ type InstanceStats struct {
 	FlashcardCount   uint
 	ChatCount        uint
 	ChatMessageCount uint
+	LogEvents        uint
 }
 
 func (c *DBConnector) GetStats() (*InstanceStats, error) {
@@ -47,6 +48,10 @@ func (c *DBConnector) GetStats() (*InstanceStats, error) {
 	if err != nil {
 		return nil, err
 	}
+	logEvents, err := gorm.G[LogEvent](c.DB).Count(statsCtx, "id")
+	if err != nil {
+		return nil, err
+	}
 
 	return &InstanceStats{
 		UserCount:        uint(userCount),
@@ -56,5 +61,6 @@ func (c *DBConnector) GetStats() (*InstanceStats, error) {
 		FlashcardCount:   uint(flashcardCount),
 		ChatCount:        uint(chatCount),
 		ChatMessageCount: uint(chatMessageCount),
+		LogEvents:        uint(logEvents),
 	}, nil
 }
