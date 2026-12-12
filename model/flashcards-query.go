@@ -11,8 +11,8 @@ import (
 type FlashcardQuery struct {
 	Name               *string `form:"q" binding:"omitempty,printascii"`
 	ExactMatch         *bool   `form:"exactMatch" binding:"omitempty,boolean"`
-	Offset             *uint   `form:"offset" binding:"omitempty,min=5,max=50"` // OFFSET
-	Limit              *uint   `form:"count" binding:"omitempty,min=5,max=50"`  // LIMIT
+	Offset             *uint   `form:"offset" binding:"omitempty,min=0,max=50"` // OFFSET
+	Limit              *uint   `form:"count" binding:"omitempty,min=5,max=100"`  // LIMIT
 	SubtopicID         *uint   `form:"subtopicId" binding:"omitempty,min=0"`
 	Subtopics          *string `form:"subtopics" binding:"omitempty"`
 	MinCompletionCount *uint   `form:"minCompletionCount" binding:"omitempty,numeric,min=0"`
