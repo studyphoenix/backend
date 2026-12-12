@@ -133,5 +133,6 @@ func main() {
 
 	c.AddRoutes(r)
 
+	util.PrintStats(db)
 	r.Run()
 }
