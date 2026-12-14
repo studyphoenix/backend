@@ -114,7 +114,10 @@ func main() {
 		ses.Set("username", name)
 		ses.Set("email", email)
 		ses.Set("ethics", user.EthicsAgreed)
-		ses.Save()
+		err := ses.Save()
+		if err != nil {
+			logr.Debugf("Failed to save session for userId %d with error %v", user.ID, err)
+		}
 	}, true, nil, prod)
 
 	// Routes
