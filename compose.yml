@@ -1,0 +1,9 @@
+services:
+  backend:
+    image: ghcr.io/studyphoenix/backend
+    container_name: studyphoenix-backend
+    restart: unless-stopped
+    volumes:
+      - ./data:/data
+      - ./config.yml:/app/config.yml
+    env_file: .env
